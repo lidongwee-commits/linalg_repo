@@ -210,26 +210,22 @@
     var s = readStudy(), m = s.mastery && s.mastery[ch];
     var quizRate = 0, right = 0, total = 0;
     if (m && m.total) { quizRate = m.right / m.total; right = m.right; total = m.total; }
-    // 内容能量：旧版由 chapter-fog.js 写入 fog_content_v1；现已由荧光回收率取代
-    var contentRate = 0;
+    /* 与 toc_nav.js 同口径：达标只认真实作答证据，回顾透镜的自评不参与 */
+    var real = null;
     try {
-      contentRate = JSON.parse(localStorage.getItem('fog_content_v1') || '{}')[BOOK + ':' + ch] || 0;
-    } catch (e) {}
-    // 同时读取 fluo 进度作为内容掌握率
-    var fluoRate = 0;
-    try {
-      var fluo = JSON.parse(localStorage.getItem('fluo_learned_v1') || '{}');
-      var prefix = BOOK + ':' + ch + ':';
-      var got = 0, all = 0;
-      for (var k in fluo) {
-        if (fluo.hasOwnProperty(k) && k.indexOf(prefix) === 0) { got++; all++; }
+      var LR = window.LearningRecord;
+      if (LR && LR.matrix) {
+        var MM = LR.matrix().filter(function (x) { return x.ch === ch; });
+        var withM = MM.filter(function (x) { return x.M != null; });
+        if (withM.length) {
+          var mv = withM.reduce(function (a, x) { return a + x.M; }, 0) / withM.length;
+          var cv = MM.length ? MM.reduce(function (a, x) { return a + x.C; }, 0) / MM.length : 0;
+          real = Math.min(1, mv * 0.8 + cv * 0.2);
+        }
       }
-      // 如果没有荧光标记，fluoRate 保持 0，避免干扰
-      if (all > 0) fluoRate = got / all;
     } catch (e) {}
-    contentRate = Math.min(1, Math.max(contentRate, fluoRate));
-    var combined = Math.min(1, contentRate * 0.35 + quizRate * 0.65);
-    return { rate: combined, done: combined >= 0.6, right: right, total: total, gemRate: contentRate };
+    var combined = real != null ? real : Math.min(1, quizRate * 0.65);
+    return { rate: combined, done: combined >= 0.6, right: right, total: total, gemRate: 0 };
   }
   var LS = {
     get: function (k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } },
@@ -468,13 +464,13 @@
     '这一章的考点，我在梦里给你讲过三遍了.'
   ];
   var PRIZES = [
-    { icon: '🏅', txt: '称号·章节猎手', sub: '已加入你的称号墙！', type: 'title' },
-    { icon: '⚡', txt: '学识能量 +5', sub: '继续加油，塔又高了一寸！', type: 'energy' },
-    { icon: '😂', txt: '老师表情包', sub: '你做题的样子，像极了我当年', type: 'emoji' },
-    { icon: '🎨', txt: '塔装饰·勇气小旗', sub: '塔顶挂起了一面小旗', type: 'decor' },
-    { icon: '🤫', txt: '老师的悄悄话', sub: '其实我年轻时也挂过高数……嘘', type: 'secret' },
-    { icon: '🍀', txt: '好运符 ×2', sub: '下一次盲盒双倍幸运！', type: 'luck' },
-    { icon: '📜', txt: '老师手迹·复制件', sub: '已加入你的手迹架', type: 'relic' }
+    { icon: '◆', txt: '本章完成记录 +1', sub: '作答证据已汇入学习档案', type: 'title' },
+    { icon: '◆', txt: '再练一组本章题', sub: '完成记录随作答持续更新', type: 'energy' },
+    { icon: '◆', txt: '一则数学史短记', sub: '见本章要点摘录', type: 'emoji' },
+    { icon: '◆', txt: '本章知识结构', sub: '可在章节地图中查看', type: 'decor' },
+    { icon: '◆', txt: '本章提示', sub: '回到定义与例题再看一遍', type: 'secret' },
+    { icon: '◆', txt: '迁移练习', sub: '试一道考研真题或表达题', type: 'luck' },
+    { icon: '◆', txt: '要点摘录', sub: '已加入本章要点摘录', type: 'relic' }
   ];
 
   /* ---------- 公式渲染（教材已加载 KaTeX 则用，否则降级纯文本） ---------- */
@@ -739,13 +735,10 @@
     var doneCnt = 0; for (var d = 1; d <= CFG.total; d++) { if (mastery(d).done) doneCnt++; }
     var st = readStudy(), energy = st.energy || 0, lv = st.level || 1, streak = st.streak || 0;
     var hs = heroStageFor(energy), xp = Math.round(energy % 100);
-    var h = '<div class="tb-head">🏰 知识之塔<button class="tbtn" id="tbRelic">📜 手迹 ' + Object.keys(RELICS).length + '/' + CFG.total + '</button></div>';
-    // 攀登者等级条（紧凑单行：头像左 + 徽章+名字+等级同行；经验用百分比避免换行）
-    h += '<div class="tb-hero"><div class="th-ava">' + hs.icon + '</div><div class="th-info">'
-      + '<div class="th-name"><span class="th-badge">' + hs.label + '</span><span class="th-nm">' + hs.name + '</span> <span class="th-lv">Lv.' + lv + '</span>' + (streak >= 2 ? ' <span class="th-streak">🔥' + streak + '</span>' : '') + '</div>'
-      + '<div class="th-bar"><i style="width:' + xp + '%"></i></div>'
-      + '<div class="th-xp">经验 ' + xp + '% · 做题自动积累</div></div></div>';
-    h += '<div class="tb-progress" title="章节掌握度 ≥60% 即点亮">已点亮 <b>' + doneCnt + '</b>/' + CFG.total + ' 层 <button class="tbtn tb-q" id="tbHelpBtn" title="这是什么？">?</button></div>';
+    var h = '<div class="tb-head">章节地图 · 全书导航<button class="tbtn" id="tbRelic">要点摘录 ' + Object.keys(RELICS).length + '/' + CFG.total + '</button></div>';
+    // 去掉等级 / 头像 / 连续天数 / 经验条：只留一句中性的口径说明
+    h += '<div class="tb-note">条目的清晰度来自节测与真题的完成记录，只作阅读定位，不作考核.</div>';
+    h += '<div class="tb-progress" title="章节掌握度 ≥60% 即达标">已达标 <b>' + doneCnt + '</b>/' + CFG.total + ' 章 <button class="tbtn tb-q" id="tbHelpBtn" title="使用说明">?</button></div>';
     h += '<div class="tb-tower">';
     var _ts = window.TOWER_SECS;
     for (var ch = 1; ch <= CFG.total; ch++) {
@@ -766,7 +759,7 @@
       bboxes.forEach(function (bb, idx) {
         var opened = isBlindOpened(ch, idx);
         var cls = 'fm-blind' + (ratePct >= bb.threshold ? ' revealed' : '') + (opened ? ' opened' : '');
-        h += '<div class="' + cls + '" data-ch="' + ch + '" data-idx="' + idx + '" style="left:' + bb.left + '%">' + (opened ? bb.marker : '🎁') + '</div>';
+        h += '<div class="' + cls + '" data-ch="' + ch + '" data-idx="' + idx + '" style="left:' + bb.left + '%">' + (opened ? bb.marker : '◆') + '</div>';
       });
       h += '<div class="fm-fog"></div>';
       h += '<div class="fm-front"></div>';
@@ -780,7 +773,7 @@
       h += '</div>';
       /* 当前章后面紧跟「本章小节」（大地图已删除） */
       if (ch === curCh && _ts && _ts.list && _ts.list.length) {
-        h += '<div class="tb-sec tb-sec-inline"><div class="tb-sec-head" id="tbSecHead">📑 本章小节<span class="tb-sec-cnt">' + _ts.list.length + '</span><i class="tb-sec-arr">▸</i></div><div class="tb-sec-list" id="tbSecList" style="display:none">';
+        h += '<div class="tb-sec tb-sec-inline"><div class="tb-sec-head" id="tbSecHead">本章小节<span class="tb-sec-cnt">' + _ts.list.length + '</span><i class="tb-sec-arr">▸</i></div><div class="tb-sec-list" id="tbSecList" style="display:none">';
         _ts.list.forEach(function (it) {
           var isAdv = String(it[1]).indexOf('考研') >= 0 || String(it[1]).indexOf('测试') >= 0;
           h += '<a href="#' + it[0] + '"' + (isAdv ? ' class="tb-adv"' : '') + '>' + it[1] + '</a>';
@@ -897,11 +890,12 @@
     var boxInfo = boxes[blindTargetIdx] || boxes[0];
     var opened = isBlindOpened(blindTargetCh, blindTargetIdx);
     var stemTitle = document.getElementById('bbStem');
-    if (stemTitle) stemTitle.innerHTML = (opened ? boxInfo.marker : '🎁') + ' 第 ' + blindTargetCh + ' 章 · 迷雾盲盒 #' + (blindTargetIdx + 1);
+    if (stemTitle) stemTitle.innerHTML = (opened ? boxInfo.marker : '◆') + ' 第 ' + blindTargetCh + ' 章 · 随练 #' + (blindTargetIdx + 1);
     var box = document.getElementById('tbblind'); if (!box) return;
     var all = window.EXAM_QUESTIONS || [];
-    var chQ = all.filter(function (x) { return x.ch === blindTargetCh; });
-    var kao = chQ.filter(function (x) { return x.src === 'kaoyan'; });
+    var chQ = all.filter(function (x) { return x.ch === blindTargetCh && x.type === 'mc'; });
+    /* 题库的考研题来源名为 jingxuan（旧写的 kaoyan 从来匹配不到，会退化成全章题池） */
+    var kao = chQ.filter(function (x) { return x.src === 'jingxuan'; });
     var pool = kao.length ? kao : chQ;
     var qEl = document.getElementById('bbQ'),
         optsEl = document.getElementById('bbOpts'),
@@ -1015,9 +1009,9 @@
   /* 颁奖 */
   var blindTargetCh = curCh, blindTargetIdx = 0;
   function awardPrize() {
-    var prizes = ['🍀 好运符 ×2', '⚡ 能量 +5', '📜 老师手迹碎片', '🌟 称号碎片'];
+    var prizes = ['本章完成记录 +1', '一则数学史短记', '本章要点摘录', '一道迁移练习'];
     var prizeEl = document.getElementById('bbPrize');
-    prizeEl.textContent = '🎁 恭喜获得：' + prizes[Math.floor(Math.random() * prizes.length)];
+    prizeEl.textContent = '已记录：' + prizes[Math.floor(Math.random() * prizes.length)];
     prizeEl.className = 'bb-prize show';
     markBlindOpened(blindTargetCh, blindTargetIdx);
     /* 当前盲盒图标立即切换为路标 */
@@ -1085,7 +1079,7 @@
     if (D.relic && !RELICS[curCh]) {
       RELICS[curCh] = { text: D.relic, t: Date.now() }; LS.set('tb_relics', RELICS); syncTowerToCloud();
       var rEl = document.getElementById('tbRelicGain');
-      rEl.innerHTML = '📜 获得老师手迹：<b>' + D.relic + '</b><small style="display:block;color:var(--mut,#7a7785)">已收入手迹架</small>';
+      rEl.innerHTML = '本章要点：<b>' + D.relic + '</b><small style="display:block;color:var(--mut,#7a7785)">已收入要点摘录</small>';
       rEl.classList.add('show');
     }
   }
@@ -1120,8 +1114,8 @@
       var card = document.createElement('div');
       card.className = 'bb-card' + (r ? '' : '');
       card.style.cssText = 'padding:10px 12px;border-radius:11px;background:color-mix(in srgb,#e0a93b 9%,transparent);border:1px solid color-mix(in srgb,#e0a93b 30%,transparent);margin-bottom:8px;font-size:12.5px;line-height:1.6';
-      card.innerHTML = r ? r.text + '<small style="display:block;color:var(--mut,#7a7785);margin-top:2px">第' + ch + '章 · ' + CFG.chNames[ch] + ' · 已收藏</small>'
-        : '🔒 尚未获得第' + ch + '章的手迹……先通关这一层吧.<small style="display:block;color:var(--mut,#7a7785);margin-top:2px">' + CFG.chNames[ch] + ' · 未解锁</small>';
+      card.innerHTML = r ? r.text + '<small style="display:block;color:var(--mut,#7a7785);margin-top:2px">第' + ch + '章 · ' + CFG.chNames[ch] + ' · 已摘录</small>'
+        : '第' + ch + '章暂无要点摘录.<small style="display:block;color:var(--mut,#7a7785);margin-top:2px">' + CFG.chNames[ch] + ' · 尚未记录</small>';
       L.appendChild(card);
     }
     box.classList.add('open');
@@ -1135,50 +1129,8 @@
   }
   function closeHelp() { document.getElementById('tbhelp').classList.remove('open'); }
 
-  /* ---------- 首访引导（3 步教学浮层） ---------- */
-  var introSeen = false;
-  try { introSeen = localStorage.getItem('tb_intro_seen2') === '1'; } catch (e) {}
-  function buildIntroCard() {
-    var card = document.getElementById('tiCard');
-    if (!card) return;
-    var steps = [
-      { emoji: '🗝️', title: '传说，塔里困着一位老师', sub: '相传这册教材深处，藏着一座古老的「知识之塔」.多年前，一位老师为守护塔中的学识，被永远困在了塔顶——只有学会每一章的人，才能一层层点亮塔身，将他唤醒.' },
-      { emoji: '⚡', title: '而你，就是那个攀登者', sub: '你不需要额外操作：在教材里「学完就练」、答对题目，对应层掌握度就会上升.达到 60%，整层点亮、尘封的难题被解开——塔在为你开路.' },
-      { emoji: '🎁', title: '塔里藏着不少秘密', sub: '每层都藏着一口「迷雾盲盒」，答对开盒有惊喜；每登上一层，塔顶会传来老师的声音；集齐他的手迹，传说就能拼出离开塔的路.' }
-    ];
-    var i = 0;
-    function paint() {
-      var st = steps[i];
-      card.innerHTML = ''
-        + '<div class="ti-emoji">' + st.emoji + '</div>'
-        + '<div class="ti-title">' + st.title + '</div>'
-        + '<div class="ti-sub">' + st.sub + '</div>'
-        + '<div class="ti-demo">' + (i === 0
-            ? '🏗️ <span>塔 = 你的<span style="color:var(--accent,#7c6cf0);font-weight:700">学习进度</span>，登顶之日 = 唤醒老师之时</span>'
-            : i === 1
-            ? '📈 <span>去任意章节<b>做几道题</b>，回来看塔：<b>紫色 = 塔在苏醒</b>，<b>绿色 ✓ = 整层点亮</b></span>'
-            : '🎁 <span>每层 <b>🎁盲盒</b> 藏惊喜题目 · <b>🗣️老师的声音</b> 登层后传来 · <b>📜手迹</b> 集齐有彩蛋</span>') + '</div>'
-        + '<div class="ti-dots"><i class="' + (i === 0 ? 'on' : '') + '"></i><i class="' + (i === 1 ? 'on' : '') + '"></i><i class="' + (i === 2 ? 'on' : '') + '"></i></div>'
-        + '<div class="ti-btns">'
-        + (i < 2
-            ? '<button class="ti-next">下一步 →</button>'
-            : '<button class="ti-go">🗝️ 开始攀登</button>')
-        + '<button class="ti-skip">跳过</button></div>';
-      card.querySelector('.ti-skip').addEventListener('click', closeIntro);
-      var next = card.querySelector('.ti-next'); if (next) next.addEventListener('click', function () { i++; paint(); });
-      var go = card.querySelector('.ti-go'); if (go) go.addEventListener('click', function () {
-        closeIntro();
-        // 关闭引导后给个神秘的落地提示
-        toast('塔在等你……去学一章，听它为你亮起的声音 ✨');
-      });
-    }
-    document.getElementById('tbintro').classList.add('open');
-    paint();
-  }
-  function closeIntro() {
-    document.getElementById('tbintro').classList.remove('open');
-    try { localStorage.setItem('tb_intro_seen2', '1'); } catch (e) {}
-  }
+  /* 首访引导已移除：教材不需要「传说 / 钥匙 / 攀登者」式开篇叙事.
+     历史标记 tb_intro_seen2 仍由学习档案层写入，仅为兼容旧数据. */
 
   /* ---------- 通关检测（读 mastery 自动触发老师对话） ---------- */
   var dialogFired = {};
@@ -1190,7 +1142,7 @@
         if (ch === curCh) {
           (function (c) { setTimeout(function () { openDialog(c); }, 900); })(ch);
         } else {
-          toast('第 ' + ch + ' 章「' + CFG.chNames[ch] + '」已点亮，点左侧楼层即可前往');
+          toast('第 ' + ch + ' 章「' + CFG.chNames[ch] + '」已达标，可在目录栏查看');
         }
       }
     }
@@ -1209,25 +1161,22 @@
     root.id = 'towerbox';
     slot.appendChild(root);
 
-    // 聊天窗 / 盲盒 / 手迹 / 帮助 / 引导 / toast（追加到 body 末尾）
+    // 章节随练 / 要点摘录 / 使用说明 / 大图 / toast（追加到 body 末尾）
     var frag = document.createElement('div');
     frag.innerHTML = ''
-      + '<div class="tbchat" id="tbchat"><div class="tbc-head"><span id="tbTitle">🧙 老师</span><button class="x" id="tbClose">✕</button></div>'
+      + '<div class="tbchat" id="tbchat"><div class="tbc-head"><span id="tbTitle">本章提示</span><button class="x" id="tbClose">✕</button></div>'
       + '<div class="tbc-body"><div class="ava" id="tbAva"></div><div class="bubble"><span id="tbText"></span><span class="caret"></span></div></div>'
       + '<div class="opts" id="tbOpts"></div><div class="relic-gain" id="tbRelicGain"></div></div>'
-      + '<div class="tbblind" id="tbblind"><div class="bb-card"><div class="bb-head"><span id="bbStem">🎁 迷雾盲盒</span><button class="x" id="bbClose">✕</button></div>'
+      + '<div class="tbblind" id="tbblind"><div class="bb-card"><div class="bb-head"><span id="bbStem">本章随练</span><button class="x" id="bbClose">✕</button></div>'
       + '<div class="bb-q" id="bbQ"></div><div class="bb-opts" id="bbOpts"></div><div class="bb-fb" id="bbFb"></div><div class="bb-prize" id="bbPrize"></div></div></div>'
-      + '<div class="tbblind" id="tbrelics"><div class="bb-card"><div class="bb-head"><span>📜 老师手迹 · 收集册</span><button class="x" id="tbrelicClose">✕</button></div><div id="tbrelicList"></div></div></div>'
-      + '<div class="tb-help" id="tbhelp"><h3>🏰 知识之塔 · 这是什么？</h3>'
-      + '<div class="th-row"><span class="ic">🗝️</span><span>传说这座塔困住了一位守护学识的老师.塔的每一层 = 教材的一章——你学得越深，点亮越多，他的声音就越清晰.</span></div>'
-      + '<div class="th-row"><span class="ic">📈</span><span>在教材里「学完就练」、答对题目，对应章节的掌握度会上升；达到 60% 这一层点亮（✓ 绿），达到 80% 整层焕彩.</span></div>'
-      + '<div class="th-row"><span class="ic">🎁</span><span>每层地图上都藏着一口「迷雾盲盒」：点它抽一道本章的惊喜题目，答对就有奖励（称号/能量/手迹…）.</span></div>'
-      + '<div class="th-row"><span class="ic">🧙</span><span>每点亮一层，老师会来和你聊两句——内容都来自本章的知识点.登顶后还能收集他的「手迹」金句.</span></div>'
-      + '<div class="th-row"><span class="ic">📱</span><span>手机端：塔收进右上角，不影响阅读；点楼层号可在各章之间查看自己的进度.</span></div>'
-      + '<button class="th-close" id="tbhelpClose">知道了</button>'
-      + '<button class="th-replay" id="tbhelpReplay">↻ 再看一次开篇引导</button></div>'
-      + '<div class="tb-intro" id="tbintro"><div class="ti-card" id="tiCard"></div></div>'
-      + '<div class="tb-big" id="tbbig"><div class="big-card"><div class="big-head"><span id="tbbigTitle">地图</span><button class="x" id="tbbigClose">✕</button></div><svg id="tbbigMap" xmlns="http://www.w3.org/2000/svg"></svg><div class="big-tip">🎁 点击金盒子抽题 · ⬆ 楼梯点亮后可登层</div></div></div>'
+      + '<div class="tbblind" id="tbrelics"><div class="bb-card"><div class="bb-head"><span>本章要点摘录</span><button class="x" id="tbrelicClose">✕</button></div><div id="tbrelicList"></div></div></div>'
+      + '<div class="tb-help" id="tbhelp"><h3>章节地图 · 使用说明</h3>'
+      + '<div class="th-row"><span class="ic">01</span><span>每一条对应教材的一章，点条目即可进入该章；条目的底色与图案按章区分.</span></div>'
+      + '<div class="th-row"><span class="ic">02</span><span>条目的清晰度随该章节测与真题的完成记录变化，只作阅读定位，不作考核.</span></div>'
+      + '<div class="th-row"><span class="ic">03</span><span>条目上的小标记是本章随练：点开是一道本章题目或一则数学史短记.</span></div>'
+      + '<div class="th-row"><span class="ic">04</span><span>当前章下方附「本章小节」，可直接跳到任意小节；侧栏目录始终可用.</span></div>'
+      + '<button class="th-close" id="tbhelpClose">知道了</button></div>'
+      + '<div class="tb-big" id="tbbig"><div class="big-card"><div class="big-head"><span id="tbbigTitle">章节地图</span><button class="x" id="tbbigClose">✕</button></div><svg id="tbbigMap" xmlns="http://www.w3.org/2000/svg"></svg><div class="big-tip">点条目进入章节 · 点小标记查看本章随练</div></div></div>'
       + '<div class="tbtoast" id="tbtoast"></div>';
     while (frag.firstChild) document.body.appendChild(frag.firstChild);
 
@@ -1235,9 +1184,7 @@
     document.getElementById('bbClose').addEventListener('click', closeBlind);
     document.getElementById('tbrelicClose').addEventListener('click', closeRelics);
     document.getElementById('tbhelpClose').addEventListener('click', closeHelp);
-    document.getElementById('tbhelpReplay').addEventListener('click', function () { closeHelp(); try { localStorage.removeItem('tb_intro_seen2'); } catch (e) {} setTimeout(buildIntroCard, 300); });
     document.getElementById('tbhelp').addEventListener('click', function (e) { if (e.target === this) closeHelp(); });
-    document.getElementById('tbintro').addEventListener('click', function (e) { if (e.target === this) closeIntro(); });
     document.getElementById('tbbigClose').addEventListener('click', closeBigMap);
     document.getElementById('tbbig').addEventListener('click', function (e) { if (e.target === this) closeBigMap(); });
     ['tbblind', 'tbrelics'].forEach(function (id) {
@@ -1256,14 +1203,7 @@
       if (sig !== lastStudySig) { lastStudySig = sig; render(); checkChapters(); }
     }, 1500);
     lastStudySig = studySig();
-    // 首访引导（只弹一次）
-    if (!introSeen) { setTimeout(buildIntroCard, 700); }
-    else {
-      // 初始彩蛋（10% 概率一句悄悄话）
-      if (Math.random() < 0.1) {
-        setTimeout(function () { toast(EASTER_EGGS[Math.floor(Math.random() * EASTER_EGGS.length)]); }, 3000);
-      }
-    }
+    // 不弹首访引导、不投随机彩蛋：打开教材即进入目录与正文
   }
   /* 对外 API：供教材其他模块（如章节测试）联动塔 */
   window.TowerGame = {
@@ -1274,11 +1214,11 @@
       var m = mastery(ch);
       if (m.done) {
         setTimeout(function () {
-          toast('🎉 第' + ch + '章「' + CFG.chNames[ch] + '」掌握度 ' + Math.round(m.rate * 100) + '% · 塔的这一层点亮了！');
+          toast('第 ' + ch + ' 章「' + CFG.chNames[ch] + '」掌握度 ' + Math.round(m.rate * 100) + '% · 目录栏已标记达标');
         }, 400);
       } else {
         setTimeout(function () {
-          toast('📈 第' + ch + '章掌握度 ' + Math.round(m.rate * 100) + '% · 再做几题就能点亮塔层');
+          toast('第 ' + ch + ' 章掌握度 ' + Math.round(m.rate * 100) + '% · 可在学习档案查看能力证据');
         }, 400);
       }
     },

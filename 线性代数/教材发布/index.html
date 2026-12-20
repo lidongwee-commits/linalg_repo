@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="chapter-fog.css">
 <script src="mist-enter.js"></script>
 <link rel="stylesheet" href="fluo.css">
+<link rel="stylesheet" href="learning_record.css">
+<link rel="stylesheet" href="liquid_glass.css">
 </head>
 <body><div class="topbar"><b>线性代数 · 数字教材</b><a href="../../portal.html" title="教材总览" style="color:#9fe9df;font-size:15px;text-decoration:none;margin-left:4px;font-weight:600">← 总览</a><span>第一~五章</span><span class="topbar-slot" id="eb-slot-m"></span></div>
 <div class="hero">
@@ -39,7 +41,7 @@
       <a class="btn-hero ghost" href="exam.html">题库与自测</a>
     </div>
     <div class="hero-stats">
-      <span><b>5</b> 章</span><span><b>991</b> 题</span><span><b>∞</b> 交互演示</span>
+      <span><b>5</b> 章</span><span><b>1014</b> 题</span><span><b>∞</b> 交互演示</span>
     </div>
   </div>
 </div>
@@ -49,7 +51,8 @@
 <a href="../../portal.html" style="display:inline-block;margin:3px 0 14px;font-size:13px;color:#06231f;background:#5b9bd5;text-decoration:none;padding:5px 13px;border-radius:999px;font-weight:600">← 总览</a>
 <div class="sub">交互式数字教材</div>
 <div id="eb-slot"></div>
-<div id="tower-slot"></div>
+<div id="lr-slot"></div>
+<div id="tower-slot" hidden></div>
 <div class="ch">第1章 · 行列式</div>
 <a href="ch1.html">整章</a>
 <a href="ch1.html#s11">行列式的概念</a>
@@ -130,5 +133,9 @@
 <script>window.TOWER_BOOK='linalg';</script>
 <script src="tower.js" defer></script>
 <script src="fluo.js"></script>
+<script src="exam_data.js"></script>
+<script>window.LR_BOOK='linalg';window.LR_CH=0;window.LR_SECS={"1": {"list": [["s11", "行列式的概念"], ["s12", "行列式的性质"], ["s13", "行列式的展开定理"], ["s14", "克拉默（Cramer）法则"], ["s15", "应用实例"], ["s16", "用软件计算行列式"], ["adv", "考研选讲"]]}, "2": {"list": [["s21", "矩阵的概念与特殊矩阵"], ["s22", "矩阵的线性运算与乘法"], ["s23", "逆矩阵"], ["s24", "分块矩阵"], ["s25", "矩阵的初等变换"], ["s26", "矩阵的秩"], ["s27", "综合应用与软件实现"], ["adv2", "考研选讲"]]}, "3": {"list": [["s31", "向量组的线性表示"], ["s32", "向量组的线性相关性"], ["s33", "向量组的秩与极大无关组"], ["s34", "向量空间与基"], ["s35", "综合应用与软件实现"], ["adv3", "考研选讲"]]}, "4": {"list": [["s41", "齐次线性方程组"], ["s42", "非齐次线性方程组"], ["s43", "解的结构综合与矩阵方程"], ["s44", "综合应用与软件实现"], ["adv4", "考研选讲"]]}, "5": {"list": [["s51", "特征值与特征向量"], ["s52", "相似矩阵与对角化"], ["s53", "实对称矩阵的对角化"], ["s54", "二次型及其标准形"], ["s55", "正定二次型"], ["s56", "综合应用与软件实现"], ["adv5", "考研选讲"]]}};</script>
+<script src="learning_record.js"></script>
+<script src="refraction.js" defer></script>
 </body>
 </html>

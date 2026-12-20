@@ -15,15 +15,39 @@
 <script src="katex/auto-render.min.js"></script>
 <script src="mist-enter.js"></script>
 <link rel="stylesheet" href="fluo.css">
+<link rel="stylesheet" href="learning_record.css">
+<link rel="stylesheet" href="liquid_glass.css">
 </head>
 <body><div class="topbar"><b>线性代数 · 数字教材</b><span>第1章 行列式</span><span class="topbar-slot" id="eb-slot-m"></span></div>
 <div class="layout">
 <aside class="side">
 <h1><a href="index.html" style="color:#fff;text-decoration:none">线性代数</a></h1>
 <div class="sub">交互式数字教材</div>
+<nav class="side-toc" id="side-toc">
+<div class="side-toc-h">目录 <span class="side-toc-stat" id="toc-stat">已达标 0/5 章</span></div>
+<details class="side-toc-grp" id="toc-secs" open>
+<summary>本章小节 <span class="side-toc-cnt">8</span></summary>
+<a class="side-toc-sec" href="#s11"><i class="toc-idx">01</i>行列式的概念</a>
+<a class="side-toc-sec" href="#s12"><i class="toc-idx">02</i>行列式的性质</a>
+<a class="side-toc-sec" href="#s13"><i class="toc-idx">03</i>行列式的展开定理</a>
+<a class="side-toc-sec" href="#s14"><i class="toc-idx">04</i>克拉默（Cramer）法则</a>
+<a class="side-toc-sec" href="#s15"><i class="toc-idx">05</i>应用实例</a>
+<a class="side-toc-sec" href="#s16"><i class="toc-idx">06</i>用软件计算行列式</a>
+<a class="side-toc-sec" href="#adv"><i class="toc-idx">07</i>考研选讲</a>
+<a class="side-toc-sec side-toc-extra" href="#hw"><i class="toc-idx">·</i>习题</a>
+</details>
+<div class="side-toc-h side-toc-h2">全书章节</div>
+<div class="side-toc-chs">
+<a class="side-toc-ch on" href="ch1.html" data-ch="1"><i class="toc-ch-no">1</i><span class="toc-ch-name">行列式</span><i class="toc-ch-dot"></i></a>
+<a class="side-toc-ch" href="ch2.html" data-ch="2"><i class="toc-ch-no">2</i><span class="toc-ch-name">矩阵及其运算</span><i class="toc-ch-dot"></i></a>
+<a class="side-toc-ch" href="ch3.html" data-ch="3"><i class="toc-ch-no">3</i><span class="toc-ch-name">向量组</span><i class="toc-ch-dot"></i></a>
+<a class="side-toc-ch" href="ch4.html" data-ch="4"><i class="toc-ch-no">4</i><span class="toc-ch-name">线性方程组</span><i class="toc-ch-dot"></i></a>
+<a class="side-toc-ch" href="ch5.html" data-ch="5"><i class="toc-ch-no">5</i><span class="toc-ch-name">相似矩阵与二次型</span><i class="toc-ch-dot"></i></a>
+</div>
+</nav>
+<div id="lr-slot"></div>
 <div id="eb-slot"></div>
-<div id="tower-slot"></div>
-<a href="index.html" style="background:#1b3547;color:#fff">← 教材目录</a>
+<a href="index.html" style="background:#1b3547;color:#fff">← 教材首页</a>
 </aside>
   <div class="page"><div class="col">
 <div class="kicker">Chapter One</div>
@@ -279,7 +303,7 @@
 
 <!-- ============ §1.2 ============ -->
     
-<div class="sec-quiz" data-sec="s11" data-ch="1" data-n="44"></div>
+<div class="sec-quiz" data-sec="s11" data-ch="1" data-n="14"></div>
 <h2 id="s12"><span class="num">§1.2</span>行列式的性质</h2>
     <p>直接按定义递归计算 \(n\) 阶行列式，运算量随阶数急剧增长——完全展开共有 \(n!\) 项.要让行列式真正可用，必须建立一批化简性质，"以巧破力".先引入一个概念：将 \(D\) 的第 \(i\) 行依次改写为第 \(i\) 列，所得行列式称为 \(D\) 的<b>转置行列式</b>，记作 \(D^{T}\).</p>
     <div class="def"><div class="lab"><span class="n">性质 1 — 性质 5</span></div>
@@ -386,7 +410,7 @@
 
     <!-- ============ §1.3 ============ -->
     
-<div class="sec-quiz" data-sec="s12" data-ch="1" data-n="29"></div>
+<div class="sec-quiz" data-sec="s12" data-ch="1" data-n="13"></div>
 <h2 id="s13"><span class="num">§1.3</span>行列式的展开定理</h2>
     <p>定义 1.3 规定按第一行展开.事实上，行列式可以按<b>任意一行或任意一列</b>展开，结果不变——这一结论使我们能够灵活选取"零最多"的行或列来降阶，是行列式计算的枢纽.</p>
     <div class="def"><div class="lab"><span class="n">定理 1.1</span>行列式按行（列）展开定理</div>
@@ -495,7 +519,7 @@
 
     <!-- ============ §1.4 ============ -->
     
-<div class="sec-quiz" data-sec="s13" data-ch="1" data-n="9"></div>
+<div class="sec-quiz" data-sec="s13" data-ch="1" data-n="8"></div>
 <h2 id="s14"><span class="num">§1.4</span>克拉默（Cramer）法则</h2>
     <p>行列式最初就是为解线性方程组而生的.对"方程个数 = 未知量个数"的线性方程组，克拉默法则给出了用行列式表示解的一般公式，并回答了"何时有唯一解".</p>
     <div class="def"><div class="lab"><span class="n">定理 1.3</span>克拉默法则</div>
@@ -751,7 +775,7 @@
 
     <!-- ============ §1.6 ============ -->
     
-<div class="sec-quiz" data-sec="s15" data-ch="1" data-n="1"></div>
+<div class="sec-quiz" data-sec="s15" data-ch="1" data-n="3"></div>
 <h2 id="s16"><span class="num">§1.6</span>用软件计算行列式</h2>
 <div class="ex"><div class="lab">引例　一行 det() 背后：十万阶刚度矩阵与你的"化三角形"</div>
   <p class="stmt">§1.1 的 CAE 案例里，高铁车体的刚度矩阵可能有<b>十万阶</b>.工程师在 Python 里写一行 <code>numpy.linalg.det(K)</code> 就得出结果——但软件内部用的，正是你在本章学的"化三角形"（LU 分解）：把矩阵消成上三角，行列式即对角元之积.手算训练的降阶与消元思想，和工业算法一脉相承.</p>
@@ -970,6 +994,12 @@
 <script src="msgboard.js"></script>
 <script>if(window.initMsgBoard){ window.initMsgBoard(); }</script>
 <script src="ux-enhancer.js"></script>
+<script src="toc_nav.js"></script>
+<!-- 章节地图 UI 已并入目录栏；保留隐藏挂载点，使 tower.js 导出 chapterWorld 供封面/整页配色同源，不再显示独立地图块 -->
+<div id="tower-slot" hidden></div>
 <script src="fluo.js"></script>
+<script>window.LR_BOOK='linalg';window.LR_CH=1;window.LR_SECS={"1": {"list": [["s11", "行列式的概念"], ["s12", "行列式的性质"], ["s13", "行列式的展开定理"], ["s14", "克拉默（Cramer）法则"], ["s15", "应用实例"], ["s16", "用软件计算行列式"], ["adv", "考研选讲"]]}, "2": {"list": [["s21", "矩阵的概念与特殊矩阵"], ["s22", "矩阵的线性运算与乘法"], ["s23", "逆矩阵"], ["s24", "分块矩阵"], ["s25", "矩阵的初等变换"], ["s26", "矩阵的秩"], ["s27", "综合应用与软件实现"], ["adv2", "考研选讲"]]}, "3": {"list": [["s31", "向量组的线性表示"], ["s32", "向量组的线性相关性"], ["s33", "向量组的秩与极大无关组"], ["s34", "向量空间与基"], ["s35", "综合应用与软件实现"], ["adv3", "考研选讲"]]}, "4": {"list": [["s41", "齐次线性方程组"], ["s42", "非齐次线性方程组"], ["s43", "解的结构综合与矩阵方程"], ["s44", "综合应用与软件实现"], ["adv4", "考研选讲"]]}, "5": {"list": [["s51", "特征值与特征向量"], ["s52", "相似矩阵与对角化"], ["s53", "实对称矩阵的对角化"], ["s54", "二次型及其标准形"], ["s55", "正定二次型"], ["s56", "综合应用与软件实现"], ["adv5", "考研选讲"]]}};</script>
+<script src="learning_record.js"></script>
+<script src="refraction.js" defer></script>
 </body>
 </html>

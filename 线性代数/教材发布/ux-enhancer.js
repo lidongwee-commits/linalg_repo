@@ -10,29 +10,139 @@
   var isChapter = /ch\d+\.html?$/i.test(location.pathname);
   var isHome = /(^|\/)index\.html?$|\/$/i.test(location.pathname);
 
-  /* ========== 1. 暗色模式切换 ========== */
+  /* ========== 1. 日/夜液态玻璃开关 + 平滑主题过渡 ==========
+     素材依据：「4组超有质感的UI开关动效」的四要素（光影 / 材质 / 形变 / 切换瞬间反馈）、
+     Liquid Glass Toggle 参数（玻璃轨道 + 透镜滑块 + 液滴拉伸 + 阻尼回弹）、
+     「最神奇的深色模式切换」的暗金 / 奶白光影流转与「无差异视觉」.
+     材质规则集中在 shared/liquid_glass.css（最后加载），此处只管结构与状态. */
   var THEME_KEY = 'linalg-theme';
-  function applyTheme(dark) {
-    root.classList.toggle('dark', !!dark);
-    if (tog) tog.textContent = dark ? '日间' : '夜间';
-  }
-  try {
-    var saved = localStorage.getItem(THEME_KEY);
-    if (saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches)) {
-      root.classList.add('dark');
-    }
-  } catch (e) {}
+  var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">' +
+    '<circle cx="12" cy="12" r="4.1"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">' +
+    '<path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg>';
   var tog = document.createElement('button');
   tog.type = 'button';
   tog.className = 'theme-toggle';
-  tog.textContent = root.classList.contains('dark') ? '日间' : '夜间';
   tog.title = '切换日间 / 夜间模式';
+  tog.innerHTML = '<span class="tt-track"><span class="tt-ico tt-sun">' + SUN + '</span>' +
+    '<span class="tt-ico tt-moon">' + MOON + '</span><span class="tt-knob"></span></span>' +
+    '<span class="tt-label">夜间</span>';
+  function applyTheme(dark, save) {
+    root.classList.toggle('dark', !!dark);
+    if (tog) {
+      tog.setAttribute('data-mode', dark ? 'dark' : 'light');
+      var lb = tog.querySelector('.tt-label');
+      if (lb) lb.textContent = dark ? '日间' : '夜间';
+      tog.setAttribute('aria-label', dark ? '切换到日间模式' : '切换到夜间模式');
+    }
+    if (save) { try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {} }
+    /* 章节页整页光影随主题重算（只换配色，不动版式与滚动） */
+    try { window.dispatchEvent(new Event('tt-theme-change')); } catch (e) {}
+  }
+  var _initDark = false;
+  try {
+    var saved = localStorage.getItem(THEME_KEY);
+    _initDark = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches);
+  } catch (e) {}
+  /* 开关归位到目录栏下方：深色玻璃侧栏才是这块浅色液态玻璃该待的背景，
+     也免掉了"练习抽屉打开时把开关临时挤到左边"的补丁.
+     窄屏侧栏隐藏（.side{display:none}），此时改为浮在顶栏右上角. */
+  var dock = document.createElement('div');
+  dock.className = 'tt-dock';
+  dock.appendChild(tog);
+  function placeDock() {
+    var side = document.querySelector('.side');
+    var hidden = !side || (window.getComputedStyle && getComputedStyle(side).display === 'none');
+    /* 固定栏挂在 body 上、宽度对齐侧栏；挂进 .side 会被它的滚动裁切/粘连 */
+    if (dock.parentNode !== document.body) document.body.appendChild(dock);
+    dock.classList.toggle('tt-dock-float', !!hidden);
+  }
+  placeDock();
+  window.addEventListener('resize', placeDock);
+  applyTheme(_initDark, false);
   tog.addEventListener('click', function () {
     var d = !root.classList.contains('dark');
-    applyTheme(d);
-    try { localStorage.setItem(THEME_KEY, d ? 'dark' : 'light'); } catch (e) {}
+    /* 切换瞬间反馈：先让玻璃透镜滑出并发生液滴形变，再启动整页光影过渡 */
+    tog.setAttribute('data-mode', d ? 'dark' : 'light');
+    tog.classList.remove('tt-squish'); void tog.offsetWidth; tog.classList.add('tt-squish');
+    var r = tog.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var R = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 48;
+    var cleared = false;
+    function cleanup() {
+      if (cleared) return; cleared = true;
+      setTimeout(function () { root.classList.remove('lg-theme-anim'); }, 80);
+    }
+    function begin() {
+    /* 平滑过渡：新旧主题快照交叉淡入，新层从开关位置圆形扩散；
+       同时全站颜色 / 玻璃材质一起过渡，不存在"遮住后硬切配色"的断点 */
+    if (!reduce && document.startViewTransition) {
+      root.classList.add('lg-theme-anim');
+      try {
+        var vtApplied = false;
+        var vt = document.startViewTransition(function () { vtApplied = true; applyTheme(d, true); });
+        /* 环境不产生渲染帧时 VT 会挂起（无头 / 后台标签页）：兜底强制切换，避免主题卡住 */
+        setTimeout(function () {
+          if (vtApplied) return;
+          try { vt.skipTransition(); } catch (e) {}
+          applyTheme(d, true); cleanup();
+        }, 600);
+        vt.ready.then(function () {
+          document.documentElement.animate([
+            { clipPath: 'circle(0px at ' + x + 'px ' + y + 'px)' },
+            { clipPath: 'circle(' + R + 'px at ' + x + 'px ' + y + 'px)' }
+          ], { duration: 820, easing: 'cubic-bezier(.22,.78,.18,1)',
+               pseudoElement: '::view-transition-new(root)' });
+        }).catch(function () {});
+        vt.finished.then(cleanup, cleanup);
+        setTimeout(cleanup, 1600);
+        return;
+      } catch (e) { root.classList.remove('lg-theme-anim'); }
+    }
+    /* 降级：立即换配色（全站颜色过渡负责平滑），半透明光影只作装饰 */
+    root.classList.add('lg-theme-anim');
+    applyTheme(d, true);
+    setTimeout(cleanup, 720);
+    if (reduce || !tog.animate) return;
+    var veil = document.createElement('div');
+    veil.className = 'tt-veil ' + (d ? 'dark' : 'light');
+    veil.style.clipPath = 'circle(0px at ' + x + 'px ' + y + 'px)';
+    document.body.appendChild(veil);
+    var anim = veil.animate([
+      { clipPath: 'circle(0px at ' + x + 'px ' + y + 'px)', opacity: 1 },
+      { clipPath: 'circle(' + R + 'px at ' + x + 'px ' + y + 'px)', opacity: 1 }
+    ], { duration: 700, easing: 'cubic-bezier(.22,.78,.18,1)', fill: 'forwards' });
+    anim.onfinish = function () {
+      var fade = veil.animate([{ opacity: 1 }, { opacity: 0 }],
+        { duration: 280, easing: 'ease-out', fill: 'forwards' });
+      fade.onfinish = function () { if (veil.parentNode) veil.parentNode.removeChild(veil); };
+      setTimeout(function () { if (veil.parentNode) veil.parentNode.removeChild(veil); }, 420);
+    };
+    setTimeout(function () { if (veil.parentNode) veil.parentNode.removeChild(veil); }, 1500);
+    }
+    if (reduce) begin(); else setTimeout(begin, 170);
   });
-  document.body.appendChild(tog);
+
+  /* 液态玻璃镜面高光跟随指针：rAF 节流，只写两个 CSS 变量，不改 DOM 结构 */
+  (function () {
+    if (reduce) return;
+    var pending = null, raf = 0;
+    document.addEventListener('pointermove', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var el = t.closest('.side-toc-ch,.side-toc-sec,.side-toc-grp,.side a[style*="background"],.lg-surface');
+      if (!el) return;
+      pending = { el: el, x: e.clientX, y: e.clientY };
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        var o = pending; if (!o) return;
+        var b = o.el.getBoundingClientRect();
+        if (!b.width || !b.height) return;
+        o.el.style.setProperty('--lg-x', ((o.x - b.left) / b.width * 100).toFixed(1) + '%');
+        o.el.style.setProperty('--lg-y', ((o.y - b.top) / b.height * 100).toFixed(1) + '%');
+      });
+    }, { passive: true });
+  })();
 
   /* ========== 2. 阅读进度条 ========== */
   var bar = document.createElement('div');
@@ -256,9 +366,13 @@
     return '#' + C(r+m) + C(g+m) + C(b+m);
   }
   function darkTint(hex, L) {
-    if (!hex || hex[0] !== '#') return '#0e1216';
-    var hsl = hexToHsl(hex);
-    return hslToHex(hsl[0], hsl[1], Math.max(0.02, Math.min(0.5, L)));
+    /* 夜间底色以「发行版」的中性深墨蓝 #0e1216 (h≈210, s≈.20, L≈.075) 为基准：
+       本章世界色相只许偏移 12%、饱和度压到 .14 以内，避免整页被染成墨绿而丢失发行版
+       干净的深墨蓝层次（用户 12-20 反馈：「黑夜模式没有发行版的好看」）. */
+    var hsl = hex && hex[0] === '#' ? hexToHsl(hex) : [210, .20, .075];
+    var h = 210 + (hsl[0] - 210) * 0.12;
+    return hslToHex(h, Math.min(hsl[1], 0.14),
+      Math.max(0.045, Math.min(0.15, L)));
   }
   function renderFormula(el, tex) {
     if (window.katex && window.katex.renderToString) {
@@ -477,12 +591,37 @@
           var dk = document.documentElement.classList.contains('dark');
           var ground = (w && w.ground) ? w.ground : '#3a7d5a';
           var sky = (w && w.sky && w.sky[0]) ? w.sky[0] : '#9fc6ff';
-          if (dk) {
-            var p1 = darkTint(ground, 0.32), p2 = darkTint(ground, 0.20);
-            page.style.background = 'radial-gradient(130% 80% at 50% -10%,' + hexA(sky, 0.30) + ',transparent 60%),linear-gradient(180deg,' + p1 + ',' + p2 + ')';
-          } else {
-            page.style.background = 'linear-gradient(180deg,' + hexA(ground, 0.16) + ',' + hexA(ground, 0.06) + ')';
+          /* 静态受光场：一次注入四枚柔光 + 反相暗场，全部固定不动.
+             纸面主调冷蓝；本章世界色只留极淡一层，避免与封面/知识塔脱节. */
+          if (!page.querySelector('.pg-breath')) {
+            var br = document.createElement('div');
+            br.className = 'pg-breath';
+            br.setAttribute('aria-hidden', 'true');
+            br.innerHTML = '<i class="pg-b0"></i><i class="pg-b1"></i><i class="pg-b2"></i><i class="pg-b3"></i>';
+            page.insertBefore(br, page.firstChild);
           }
+          /* 冷蓝主光：不再用近白的 sky / 偏绿的 ground 派生，否则白光叠白纸看不出层次 */
+          page.style.setProperty('--pg-g1', dk ? 'rgba(91,155,213,.12)' : 'rgba(88,150,214,.28)');
+          page.style.setProperty('--pg-g2', dk ? 'rgba(123,142,224,.07)' : 'rgba(123,142,224,.15)');
+          page.style.setProperty('--pg-g3', dk ? 'rgba(91,155,213,.05)' : 'rgba(91,155,213,.115)');
+          page.style.setProperty('--pg-dark', dk ? 'rgba(0,0,0,.30)' : 'rgba(22,48,60,.085)');
+          if (dk) {
+            /* 发行版深墨蓝为底，只叠两处极淡冷光晕；固定视口不随长文滚动 */
+            var p1 = darkTint(ground, 0.075), p2 = darkTint(ground, 0.045);
+            page.style.background =
+              'radial-gradient(86% 46% at 12% -8%,' + hexA(sky, 0.09) + ',transparent 68%),' +
+              'radial-gradient(70% 42% at 96% 16%,rgba(123,142,224,.05),transparent 72%),' +
+              'linear-gradient(180deg,' + p1 + ',' + p2 + ')';
+          } else {
+            /* 冷白蓝纸面：三处蓝/靛环境光 + 本章世界色极淡主题晕，为玻璃卡片提供可折射背景 */
+            page.style.background =
+              'radial-gradient(78% 40% at 8% -4%,rgba(91,155,213,.17),transparent 70%),' +
+              'radial-gradient(68% 38% at 96% 10%,rgba(123,142,224,.11),transparent 72%),' +
+              'radial-gradient(86% 46% at 50% 110%,rgba(91,155,213,.07),transparent 74%),' +
+              'linear-gradient(180deg,rgba(91,155,213,.075),rgba(91,155,213,.016) 48%,transparent),' +
+              'radial-gradient(70% 34% at 20% 30%,' + hexA(ground, 0.018) + ',transparent 72%)';
+          }
+          page.style.backgroundAttachment = 'fixed';
         }
         function _drawScene() {
           if (!window.TowerGame || !window.TowerGame.chapterWorld) return false;
@@ -493,6 +632,14 @@
           return true;
         }
         if (!_drawScene()) { var _cv = setInterval(function () { if (_drawScene()) clearInterval(_cv); }, 60); setTimeout(function () { clearInterval(_cv); }, 5000); }
+        window.addEventListener('tt-theme-change', function () {
+          var w = (window.TowerGame && window.TowerGame.chapterWorld) ? window.TowerGame.chapterWorld(n) : null;
+          try { themeChapterPage(w); } catch (e) {}
+          var ground = (w && w.ground) ? w.ground : '#3a7d5a';
+          wrap.style.background = root.classList.contains('dark')
+            ? 'linear-gradient(160deg,' + darkTint(ground, 0.13) + ',' + darkTint(ground, 0.09) + ')'
+            : 'linear-gradient(160deg,#eef3f0,#f7faf8)';
+        });
         requestAnimationFrame(function () { wrap.classList.add('in'); });
       }
     }

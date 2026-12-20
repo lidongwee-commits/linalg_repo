@@ -162,3 +162,58 @@
 .qn-row button:hover{ background:#0b5c46; }
 @media (max-width:560px){ .qn-fab{ right:16px; bottom:120px; width:44px; height:44px; } .qn-panel{ right:12px; left:12px; width:auto; bottom:172px; } }
 @media print{ .qn-fab, .qn-panel{ display:none !important; } }
+
+/* ===== 能量收集光束动效 v3（参考"光束跑过去"：白核 + 粉紫光晕 + 拖尾 + 点亮芯片） ===== */
+/* 全屏弧线图层：不拦截事件，盖在正文之上、弹窗之下 */
+.eb-flux-svg{ position:fixed; inset:0; width:100vw; height:100vh; z-index:10040; pointer-events:none; overflow:visible; }
+.eb-flux-path{ fill:none; stroke:rgba(125,249,255,.55); stroke-width:1.6; stroke-linecap:round;
+  filter:drop-shadow(0 0 4px rgba(125,249,255,.9)) drop-shadow(0 0 10px rgba(176,107,255,.55)); }
+/* 光束头：三层——亮白核心 + 青色内晕 + 粉紫外晕，拖两条渐隐尾迹 */
+.eb-beam{ position:fixed; left:0; top:0; width:0; height:0; z-index:10042; pointer-events:none; will-change:transform,opacity; }
+.eb-beam-core{ position:absolute; left:0; top:0; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%;
+  background:radial-gradient(circle at 38% 35%, #fff 0%, #fff 38%, #d9fbff 60%, #7df9ff 100%);
+  box-shadow:0 0 6px 2px rgba(255,255,255,.95), 0 0 18px 6px rgba(125,249,255,.85),
+             0 0 34px 12px rgba(176,107,255,.55), 0 0 56px 20px rgba(233,166,255,.35); }
+.eb-beam-t1,.eb-beam-t2{ position:absolute; border-radius:50%; pointer-events:none; }
+.eb-beam-t1{ width:6px; height:6px; margin:-3px 0 0 -3px; left:-11px; top:6px;
+  background:rgba(125,249,255,.7); box-shadow:0 0 12px 3px rgba(125,249,255,.5); }
+.eb-beam-t2{ width:4px; height:4px; margin:-2px 0 0 -2px; left:-20px; top:12px;
+  background:rgba(233,166,255,.5); box-shadow:0 0 10px 2px rgba(176,107,255,.45); }
+/* 能量条被点亮：边缘光环爆闪 + 填充增亮 + 百分比数字弹跳 */
+.eb-chip.eb-charge{ animation:eb-charge-pop .9s cubic-bezier(.22,.9,.3,1); }
+.eb-chip.eb-charge::after{ content:""; position:absolute; inset:-3px; border-radius:17px; pointer-events:none;
+  border:2px solid rgba(125,249,255,.9); animation:eb-charge-ring .9s ease-out forwards; }
+.eb-chip{ position:relative; }
+.eb-chip.eb-charge .eb-bar-mini i{ box-shadow:0 0 22px 5px rgba(125,249,255,.95), 0 0 44px 14px rgba(176,107,255,.55), inset 0 -2px 3px rgba(0,0,0,.08); }
+.eb-chip.eb-charge .eb-pct{ animation:eb-num-pop .9s cubic-bezier(.22,1.4,.36,1); color:#7df9ff; }
+@keyframes eb-charge-pop{ 0%{transform:scale(1)} 22%{transform:scale(1.045)} 55%{transform:scale(.995)} 100%{transform:scale(1)} }
+@keyframes eb-charge-ring{ 0%{opacity:.95; transform:scale(.9); box-shadow:0 0 0 0 rgba(125,249,255,.55)}
+  70%{opacity:.5} 100%{opacity:0; transform:scale(1.06); box-shadow:0 0 22px 8px rgba(125,249,255,0)} }
+@keyframes eb-num-pop{ 0%{transform:scale(1)} 30%{transform:scale(1.5)} 100%{transform:scale(1)} }
+/* 到达后飘出的 +N：发光数字上浮，比旧版更有质感 */
+.eb-float{ color:#7df9ff; font-size:20px; letter-spacing:.5px;
+  text-shadow:0 0 8px rgba(125,249,255,.9), 0 0 18px rgba(176,107,255,.6), 0 1px 4px rgba(255,255,255,.85);
+  animation:eb-rise-v3 1.3s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes eb-rise-v3{ 0%{opacity:0; transform:translateY(10px) scale(.7)} 18%{opacity:1; transform:translateY(0) scale(1.18)}
+  32%{transform:translateY(-3px) scale(1)} 100%{opacity:0; transform:translateY(-48px) scale(1.02)} }
+@media (prefers-reduced-motion:reduce){ .eb-flux-svg,.eb-beam{ display:none } }
+
+/* ===== 按钮质感：果冻回弹 + 光泽扫过（能量条 / 详情 / 笔记 FAB） ===== */
+.eb-toggle,.eb-btn,.eb-close,.qn-fab,.qn-row button{
+  position:relative; overflow:hidden; -webkit-tap-highlight-color:transparent;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s ease, filter .18s ease; }
+.eb-toggle:active,.eb-btn:active,.eb-close:active,.qn-fab:active,.qn-row button:active{
+  transform:scale(.88); transition:transform .07s ease; }
+.eb-toggle:hover,.eb-btn:hover,.qn-fab:hover,.qn-row button:hover{ filter:brightness(1.06); }
+/* 光泽扫过：hover 时一道白色斜光从左掠到右 */
+.eb-toggle::after,.eb-btn::after,.eb-close::after,.qn-fab::after,.qn-row button::after{
+  content:""; position:absolute; top:0; left:-140%; width:70%; height:100%; pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);
+  transform:skewX(-20deg); transition:left .55s cubic-bezier(.25,.8,.25,1); }
+.eb-toggle:hover::after,.eb-btn:hover::after,.eb-close:hover::after,.qn-fab:hover::after,.qn-row button:hover::after{ left:150%; }
+/* 果冻松手回弹：额外一个关键帧，:active 结束后由 transition 的弹性曲线接管 */
+.eb-toggle.jelly-pop,.eb-btn.jelly-pop{ animation:eb-jelly .42s cubic-bezier(.34,1.56,.64,1); }
+@keyframes eb-jelly{ 0%{transform:scale(.86)} 45%{transform:scale(1.08)} 75%{transform:scale(.97)} 100%{transform:scale(1)} }
+@media (prefers-reduced-motion:reduce){ .eb-toggle,.eb-btn,.eb-close,.qn-fab,.qn-row button,
+  .eb-toggle::after,.eb-btn::after,.eb-close::after,.qn-fab::after,.qn-row button::after{ transition:none }
+  .eb-toggle.jelly-pop,.eb-btn.jelly-pop{ animation:none } }

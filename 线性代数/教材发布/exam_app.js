@@ -4,7 +4,7 @@
   var BANK = (typeof EXAM_QUESTIONS !== "undefined") ? EXAM_QUESTIONS : [];
   var CH = { 1: "行列式", 2: "矩阵", 3: "向量组", 4: "线性方程组", 5: "相似矩阵与二次型" };
   var TY = { mc: "选择题", fill: "填空题", calc: "计算题", proof: "证明题", app: "应用拓展" };
-  var SRC = { hw: "习题", test: "本章测试" };
+  var SRC = { hw: "习题", test: "本章测试", jingxuan: "考研精选" };
   var DIFF = { 1: "易", 2: "中", 3: "难" };
   var LS_WRONG = "exam_wrong_v1";
   var LS_SCORE = "exam_scores_v1";
@@ -120,7 +120,8 @@
     for (var t in TY) html += '<option value="' + t + '">' + TY[t] + "</option>";
     html += "</select>";
     html += '<select id="bf-src"><option value="0">全部来源</option>';
-    html += '<option value="hw">习题</option><option value="test">本章测试</option></select>';
+    html += '<option value="hw">习题</option><option value="test">本章测试</option>' +
+      '<option value="jingxuan">考研精选</option></select>';
     html += '<select id="bf-diff"><option value="0">全部难度</option>';
     html += '<option value="1">易</option><option value="2">中</option><option value="3">难</option></select>';
     html += '<input id="bf-q" class="ex-search" placeholder="搜索题干关键字…">';
@@ -332,6 +333,14 @@
         }
       }
     });
+    // 测量层：把逐题真实作答写入 lr_events_v1（保留原判分与能量奖励不变）
+    try {
+      if (window.LearningRecord) {
+        items.forEach(function (q) {
+          if (q.ok === true || q.ok === false) window.LearningRecord.record(q.id, q.ok, { mode: "exam" });
+        });
+      }
+    } catch (e) {}
     var totalPts = items.length * pts;
     var pct = totalPts ? Math.round((auto + manual) / totalPts * 100) : 100;
     // 学生主观题作答存档（含图片），供教师复核 / AI 批改
@@ -364,6 +373,8 @@
         if (done) done.style.display = "inline";
         // 学生主动对照参考解答 → 奖励少量能量，标记"做了自查"
         try { if (window.EnergyBar && window.EnergyBar.awardPractice) window.EnergyBar.awardPractice(0, 1); } catch (e) {}
+        // 测量层：对照参考解答后的自查明解记为「看过提示」，掌握度按 0.5 计
+        try { if (window.LearningRecord) window.LearningRecord.record(qid, true, { mode: "reflect", hint: true }); } catch (e) {}
       });
     });
     // 错题本

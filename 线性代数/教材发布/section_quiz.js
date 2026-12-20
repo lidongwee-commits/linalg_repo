@@ -98,20 +98,50 @@
   }
 
   function isObj(q) { return q.type === "mc" || q.type === "fill"; }
-  function secPool(sec) {
-    return (window.EXAM_QUESTIONS || []).filter(function (q) { return q.sec === sec && isObj(q); });
-  }
-  function chPool(ch, excludeSec) {
-    return (window.EXAM_QUESTIONS || []).filter(function (q) {
-      return String(q.ch) === String(ch) && q.sec !== excludeSec && isObj(q);
+
+  /* ---------- 知识点准入：只练「已经学到」的内容 ----------
+     题库 dep = 该题意图考查的最早可用小节（见 _optimize_bank.py）.
+     章测试 / 考研精选的 dep = adv{ch}，不进任何小节练习.
+     小节顺序直接取页面注入的 LR_SECS，不在组件里另写一套. */
+  var SEC_ORDER = null;
+  function secOrder() {
+    /* LR_SECS 由页面底部的脚本注入，组件在 head 加载，故须惰性取一次 */
+    if (SEC_ORDER && SEC_ORDER.length) return SEC_ORDER;
+    var m = window.LR_SECS || {}, out = [];
+    Object.keys(m).sort(function (a, b) { return (+a) - (+b); }).forEach(function (c) {
+      var list = (m[c] && m[c].list) || m[c] || [];
+      list.forEach(function (it) {
+        if (it && it[0] && !/^adv/.test(it[0])) out.push(it[0]);
+      });
     });
+    return (SEC_ORDER = out);
   }
-  /* 本节优先，不足 BATCH 用同章补足；mc 在前 fill 在后 */
+  function secIdx(s) { return secOrder().indexOf(s); }
+  function eligible(q, sec, cur) {
+    if (!isObj(q)) return false;
+    /* 旧题库兜底：无 dep 时只认本节习题，绝不猜 */
+    if (!q.dep) return q.src === "hw" && q.sec === sec;
+    var d = secIdx(q.dep);
+    return d >= 0 && d <= cur;
+  }
+  /* 本节优先；不足 BATCH 时补「前序知识复习题」，知识点越近越优先，
+     桶内随机，换一批仍有变化.绝不用后续小节的题凑数. */
   function pickBatch(sec, ch) {
-    var picked = shuffle(secPool(sec)).slice(0, BATCH);
-    if (picked.length < BATCH) {
-      picked = picked.concat(shuffle(chPool(ch, sec)).slice(0, BATCH - picked.length));
-    }
+    var cur = secIdx(sec);
+    if (cur < 0) return [];
+    var pool = (window.EXAM_QUESTIONS || []).filter(function (q) { return eligible(q, sec, cur); });
+    var self = shuffle(pool.filter(function (q) { return q.sec === sec; }));
+    var rest = shuffle(pool.filter(function (q) { return q.sec !== sec; }));
+    var buckets = {};
+    rest.forEach(function (q) {
+      var d = cur - secIdx(q.dep);
+      (buckets[d] || (buckets[d] = [])).push(q);
+    });
+    var ordered = [];
+    Object.keys(buckets).map(Number).sort(function (a, b) { return a - b; }).forEach(function (d) {
+      ordered = ordered.concat(buckets[d]);
+    });
+    var picked = self.concat(ordered).slice(0, BATCH);
     var mcs = picked.filter(function (q) { return q.type === "mc"; });
     var fills = picked.filter(function (q) { return q.type === "fill"; });
     return mcs.concat(fills);
@@ -123,7 +153,12 @@
     if (drawer) return;
     if (!document.getElementById("sq-drawer-styles")) {
       var st = document.createElement("style"); st.id = "sq-drawer-styles";
-      st.textContent = '.sq-dfoot{position:sticky;bottom:0;margin:22px -20px -24px;padding:14px 20px 18px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 28%);text-align:center;z-index:5}.sq-dfoot .sq-close-bottom{padding:10px 30px;border-radius:999px;border:none;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(220,38,38,.35);transition:.15s}.sq-dfoot .sq-close-bottom:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(220,38,38,.45)}';
+      /* 底栏不再用负外边距：旧写法比抽屉宽 40px，在左侧露出一条白边（视觉上"不对齐"）.
+         抽屉本身是 flex 列，底栏作为最后一个 flex:none 子元素天然贴底. */
+      st.textContent = '.sq-dfoot{flex:0 0 auto;position:relative;margin:0;padding:12px 16px 16px;' +
+        'background:linear-gradient(180deg,rgba(255,255,255,0),#fff 34%);text-align:center;z-index:5}' +
+        ':root.dark .sq-dfoot{background:linear-gradient(180deg,rgba(18,24,30,0),#12181e 34%)}' +
+        '.sq-dfoot .sq-close-bottom{padding:10px 30px;border-radius:999px;border:none;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(220,38,38,.35);transition:.15s}.sq-dfoot .sq-close-bottom:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(220,38,38,.45)}';
       document.head.appendChild(st);
     }
     drawer = document.createElement("div");
@@ -151,7 +186,8 @@
   /* ---------- 渲染一批题到面板 ---------- */
   function renderBatch(sec, ch, secTitle) {
     var qs = pickBatch(sec, ch);
-    var nSec = qs.filter(function (q) { return q.sec === sec; }).length;
+    var nSelf = qs.filter(function (q) { return q.sec === sec; }).length;
+    var nReview = qs.length - nSelf;
     var st = { total: qs.length, done: 0, right: 0, awarded: false, ch: ch };
     dTitle.textContent = "本节小练 · " + (secTitle || sec);
     function prog() {
@@ -160,8 +196,13 @@
     prog();
 
     var html = "";
-    if (nSec < st.total) {
-      html += '<p class="sq-mix">本节客观题 ' + nSec + ' 道，已用同章题目补足 ' + st.total + ' 道.</p>';
+    if (!qs.length) {
+      html += '<p class="sq-mix">本节暂无可即时判分的客观题，可到章末「本章测试」或题库中练习.</p>';
+    } else if (nReview) {
+      html += '<p class="sq-mix">本节 ' + nSelf + ' 道 · 已学前序知识复习 ' + nReview +
+        ' 道. 只出现你已经学过的内容.</p>';
+    } else if (st.total < BATCH) {
+      html += '<p class="sq-mix">本节可用客观题 ' + st.total + ' 道，已全部给出.</p>';
     }
     html += qs.map(function (q, i) {
       var h = '<div class="sq-q" data-i="' + i + '">';
@@ -237,6 +278,8 @@
             }
             RT(fb); fb.style.display = "block";
             st.done++; if (ok) st.right++;
+            // 测量层：一次真实作答 → 覆盖度/掌握度/迁移度
+            try { if (window.LearningRecord) window.LearningRecord.record(q.id, ok, { mode: "quiz" }); } catch (e) {}
             afterOne();
           });
         });
@@ -271,6 +314,7 @@
           if (looseFillMatch(v, q.ans)) {
             resolved = true; btn.disabled = true; inp.disabled = true;
             st.done++; st.right++;
+            try { if (window.LearningRecord) window.LearningRecord.record(q.id, true, { mode: "quiz" }); } catch (e) {}
             showRef("ok", "✅ 答对了！<br>");
             afterOne();
           } else {
@@ -288,6 +332,8 @@
               if (resolved) return;
               resolved = true; btn.disabled = true; inp.disabled = true;
               st.done++;
+              // 对照参考答案后自查确认 = 看过提示，测量层按 0.5 计
+              try { if (window.LearningRecord) window.LearningRecord.record(q.id, true, { mode: "quiz", hint: true }); } catch (e) {}
               fb.className = "sq-fb info";
               fb.innerHTML = "📖 参考答案：" + esc(q.ans) + (q.fb ? "<br>" + esc(q.fb) : "") +
                 '<br><small>已自查确认.机器未能逐字核对，但你的练习已记录 ✦</small>';

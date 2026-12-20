@@ -291,14 +291,15 @@
       '</div>';
     document.body.appendChild(detail);
 
+    function jelly(el) { if (!el) return; el.classList.remove('jelly-pop'); void el.offsetWidth; el.classList.add('jelly-pop'); setTimeout(function(){ el.classList.remove('jelly-pop'); }, 460); }
     document.getElementById('eb-toggle').addEventListener('click', function (e) {
-      e.stopPropagation();
+      e.stopPropagation(); jelly(this);
       detailOpen = !detailOpen;
       detail.hidden = !detailOpen;
       if (detailOpen) renderDetail();
     });
     document.getElementById('eb-close').addEventListener('click', function (e) {
-      e.stopPropagation(); detailOpen = false; detail.hidden = true;
+      e.stopPropagation(); jelly(this); detailOpen = false; detail.hidden = true;
     });
 
     // 能量数据同步：平时自动云端同步；跨设备用「同步码」一键拉取
@@ -376,18 +377,67 @@
     if (!gain) return;
     if (window.EB_MINIMAL === true) return; // 最小模式无飘字（塔面板会显示）
     var chip = document.getElementById('eb-chip');
-    var f = document.createElement('div'); f.className = 'eb-float'; f.textContent = '+' + gain;
-    if (chip) {
-      var r = chip.getBoundingClientRect();
-      f.style.left = (r.right + 8) + 'px';
-      f.style.top = (r.top + r.height / 2 - 10) + 'px';
-      f.style.right = 'auto';
-    } else {
-      f.style.top = '12px'; f.style.right = '16px'; f.style.left = 'auto';
+    if (!chip || !chip.getBoundingClientRect || chip.getBoundingClientRect().width === 0) {
+      // 无可见芯片：退化为右上角飘字
+      var f0 = document.createElement('div'); f0.className = 'eb-float'; f0.textContent = '+' + gain;
+      f0.style.top = '12px'; f0.style.right = '16px'; f0.style.left = 'auto';
+      document.body.appendChild(f0);
+      setTimeout(function () { if (f0.parentNode) f0.parentNode.removeChild(f0); }, 1300);
+      return;
     }
-    document.body.appendChild(f);
-    if (chip) { chip.classList.add('eb-pulse'); setTimeout(function () { chip.classList.remove('eb-pulse'); }, 520); }
-    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1300);
+    flyBeamToChip(gain, chip);
+  }
+
+  // 光束沿弧线飞向能量条 → 点亮芯片 → 数字弹跳 + 飘出 +N
+  function flyBeamToChip(gain, chip) {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var r = chip.getBoundingClientRect();
+    var tx = r.left + r.width / 2, ty = r.top + r.height / 2;
+    // 起点：屏幕中下部（模拟"从答题处发出"）；顶部有按钮时略偏下
+    var sx = Math.max(60, Math.min(window.innerWidth - 60, window.innerWidth * 0.5 + (Math.random() * 120 - 60)));
+    var sy = window.innerHeight * 0.62;
+    var cx = (sx + tx) / 2 + (Math.random() * 80 - 40);
+    var cy = Math.min(sy, ty) - Math.max(90, Math.abs(sx - tx) * 0.35); // 控制点上抬形成弧线
+
+    function land() {
+      chip.classList.remove('eb-charge'); void chip.offsetWidth; chip.classList.add('eb-charge');
+      setTimeout(function () { chip.classList.remove('eb-charge'); }, 950);
+      var f = document.createElement('div'); f.className = 'eb-float'; f.textContent = '+' + gain;
+      f.style.left = (r.right + 8) + 'px'; f.style.top = (r.top + r.height / 2 - 10) + 'px'; f.style.right = 'auto';
+      document.body.appendChild(f);
+      setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1300);
+    }
+    if (reduce) { land(); return; }
+
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'eb-flux-svg');
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', 'M ' + sx + ' ' + sy + ' Q ' + cx + ' ' + cy + ' ' + tx + ' ' + ty);
+    path.setAttribute('class', 'eb-flux-path');
+    svg.appendChild(path); document.body.appendChild(svg);
+    var len = 0; try { len = path.getTotalLength(); } catch (e) {}
+    if (len) { path.style.strokeDasharray = len; path.style.strokeDashoffset = len; }
+
+    var beam = document.createElement('div'); beam.className = 'eb-beam';
+    beam.innerHTML = '<span class="eb-beam-core"></span><span class="eb-beam-t1"></span><span class="eb-beam-t2"></span>';
+    document.body.appendChild(beam);
+
+    var dur = 720, t0 = null;
+    function frame(now) {
+      if (t0 === null) t0 = now;
+      var t = Math.min(1, (now - t0) / dur);
+      var ease = 1 - Math.pow(1 - t, 3); // easeOutCubic：先快后慢
+      var px, py;
+      if (len) { var p = path.getPointAtLength(len * ease); px = p.x; py = p.y; }
+      else { var u = 1 - ease; px = u*u*sx + 2*u*ease*cx + ease*ease*tx; py = u*u*sy + 2*u*ease*cy + ease*ease*ty; }
+      beam.style.transform = 'translate(' + px + 'px,' + py + 'px)';
+      if (len) path.style.strokeDashoffset = len * (1 - ease);
+      if (t < 0.82) beam.style.opacity = '1';
+      else beam.style.opacity = String(Math.max(0, (1 - t) / 0.18));
+      if (t < 1) requestAnimationFrame(frame);
+      else { if (beam.parentNode) beam.parentNode.removeChild(beam); if (svg.parentNode) svg.parentNode.removeChild(svg); land(); }
+    }
+    requestAnimationFrame(frame);
   }
 
   // 阅读观测：小节进入视野并停留满 READ_DWELL 毫秒，记一次“认真学完”

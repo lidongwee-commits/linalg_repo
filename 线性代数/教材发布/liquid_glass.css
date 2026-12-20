@@ -1,0 +1,679 @@
+/* liquid_glass.css —— 数字教材统一材质层 · 液态玻璃
+   设计依据：iOS 26 Liquid Glass（折射、镜面高光、厚度、随背景透射）、
+   Liquid Glass Toggle 参数（8% 白填充 / blur(8px) / 15% 白边 / 玻璃透镜滑块 /
+   cubic-bezier(.34,1.56,.64,1) / 液滴 1.25×0.75 拉伸）、
+   用户素材「4组超有质感的UI开关动效」的四要素：光影、材质、形变、切换瞬间反馈。
+   本表后加载，只改材质与光影，不动版式、字号、内容层级与语义色。 */
+:root{
+  --lg-fill:rgba(255,255,255,.115);
+  --lg-fill-2:rgba(255,255,255,.035);
+  --lg-edge:rgba(255,255,255,.42);
+  --lg-blur:20px;
+  --lg-sat:1.55;
+  --lg-spec:inset 0 1px 0 rgba(255,255,255,.52),inset 0 -1px 0 rgba(255,255,255,.10),
+             inset 1px 0 0 rgba(255,255,255,.16),inset 0 -3px 8px rgba(10,30,40,.08);
+  --lg-drop:0 8px 26px rgba(8,24,34,.18),0 1px 2px rgba(8,24,34,.08);
+  --lg-iris:0 0 0 1px rgba(94,234,212,.10),0 0 18px rgba(167,139,250,.075);
+  --lg-spring:cubic-bezier(.34,1.42,.64,1);
+  --lg-ease:cubic-bezier(.4,0,.2,1);
+  --lg-radius:16px;
+}
+:root.dark{
+  /* 夜间玻璃：冷蓝墨色低透射，不用半透明白提灰（发行版底色 #0e1216 / #161b21） */
+  --lg-fill:rgba(126,166,208,.055);
+  --lg-fill-2:rgba(90,126,168,.020);
+  --lg-edge:rgba(150,190,225,.20);
+  --lg-spec:inset 0 1px 0 rgba(190,220,250,.16),inset 0 -1px 0 rgba(0,0,0,.28),
+             inset 1px 0 0 rgba(150,190,225,.07),inset 0 -3px 10px rgba(0,0,0,.30);
+  --lg-drop:0 10px 32px rgba(0,0,0,.42),0 1px 2px rgba(0,0,0,.24);
+  --lg-iris:0 0 0 1px rgba(91,155,213,.10),0 0 22px rgba(91,155,213,.06);
+}
+/* 环境光：玻璃要有可折射、可透射的背景，光斑固定在视口，不随长文滚动 */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(58% 44% at 10% 6%,rgba(94,234,212,.20),transparent 72%),
+    radial-gradient(48% 40% at 92% 20%,rgba(167,139,250,.15),transparent 74%),
+    radial-gradient(62% 46% at 48% 104%,rgba(226,178,84,.10),transparent 76%);
+  opacity:.62;transition:opacity .6s var(--lg-ease)}
+:root.dark body::before{opacity:.13;
+  background:
+    radial-gradient(58% 44% at 10% 6%,rgba(91,155,213,.22),transparent 72%),
+    radial-gradient(48% 40% at 92% 20%,rgba(123,142,224,.14),transparent 74%),
+    radial-gradient(62% 46% at 48% 104%,rgba(52,211,153,.06),transparent 76%)}
+
+/* ============ 通用玻璃表面 ============ */
+.lg-surface{
+  background:linear-gradient(140deg,var(--lg-fill),var(--lg-fill-2)) !important;
+  backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat));
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat));
+  border:1px solid var(--lg-edge) !important;
+  box-shadow:var(--lg-spec),var(--lg-drop),var(--lg-iris) !important;
+  border-radius:var(--lg-radius);
+  transition:transform .42s var(--lg-spring),box-shadow .42s var(--lg-ease),
+             background .5s var(--lg-ease),border-color .42s var(--lg-ease)}
+
+/* ============ 侧栏：一整块厚玻璃 ============ */
+.side{background:linear-gradient(165deg,rgba(18,38,50,.78),rgba(8,22,32,.84)) !important;
+  backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);
+  border-right:1px solid rgba(255,255,255,.17) !important;
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.14),inset -1px 0 0 rgba(255,255,255,.04),
+             12px 0 44px rgba(8,22,32,.24)}
+.side::before{background:linear-gradient(90deg,transparent,rgba(160,245,232,.65),transparent);opacity:.5}
+.side-toc{border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.10)}
+.side-toc-grp{
+  background:
+    radial-gradient(160px 120px at var(--lg-x,30%) var(--lg-y,0%),rgba(255,255,255,.13),transparent 70%),
+    linear-gradient(140deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+  backdrop-filter:blur(14px) saturate(var(--lg-sat));-webkit-backdrop-filter:blur(14px) saturate(var(--lg-sat));
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 6px 18px rgba(0,0,0,.12);
+  border-radius:14px}
+.side .side-toc-sec{
+  background:transparent;border:1px solid transparent;border-radius:10px;
+  transition:transform .38s var(--lg-spring),background .36s var(--lg-ease),
+             box-shadow .36s var(--lg-ease),color .36s var(--lg-ease)}
+.side .side-toc-sec:hover{
+  background:radial-gradient(140px 80px at var(--lg-x,40%) var(--lg-y,50%),rgba(255,255,255,.18),transparent 72%),
+             linear-gradient(90deg,rgba(255,255,255,.10),rgba(255,255,255,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 14px rgba(0,0,0,.10);
+  transform:translateX(2px)}
+.side .side-toc-sec.on{
+  background:radial-gradient(150px 90px at var(--lg-x,40%) var(--lg-y,50%),rgba(160,245,232,.20),transparent 74%),
+             linear-gradient(90deg,rgba(63,185,173,.24),rgba(63,185,173,.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(94,234,212,.12),
+             var(--lg-iris)}
+
+/* 章节条：统一透明玻璃，世界色只作边缘虹彩与透镜底色（主色仍与 chapterWorld 同源） */
+.side .side-toc-ch{
+  background:
+    radial-gradient(150px 90px at var(--lg-x,35%) var(--lg-y,40%),rgba(255,255,255,.26),transparent 72%),
+    linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.035));
+  backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 -2px 0 rgba(8,28,36,.10),
+             0 6px 18px rgba(0,0,0,.14),0 0 0 1px rgba(255,255,255,.035);
+  border-radius:14px;
+  transition:transform .44s var(--lg-spring),box-shadow .44s var(--lg-ease),
+             border-color .44s var(--lg-ease),background .5s var(--lg-ease)}
+.side .side-toc-ch::after{opacity:.20;
+  background:linear-gradient(100deg,transparent,var(--toc-sky,transparent) 22%,var(--toc-ground,transparent) 68%,transparent);
+  mix-blend-mode:screen}
+.side .side-toc-ch:hover{transform:translateX(3px) scale(1.012);border-color:rgba(255,255,255,.40);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.62),inset 0 -2px 0 rgba(8,28,36,.08),
+             0 10px 26px rgba(0,0,0,.20),var(--lg-iris)}
+.side .side-toc-ch:hover::after{opacity:.42}
+.side .side-toc-ch.on{border-color:rgba(160,245,232,.48);color:#f4fdfc;
+  background:
+    radial-gradient(160px 100px at var(--lg-x,35%) var(--lg-y,40%),rgba(200,255,246,.28),transparent 72%),
+    linear-gradient(135deg,rgba(255,255,255,.19),rgba(94,234,212,.055));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.62),inset 2px 0 0 rgba(94,234,212,.85),
+             0 8px 24px rgba(0,0,0,.18),0 0 20px rgba(94,234,212,.14)}
+@keyframes lgRailBreathe{
+  0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.62),inset 2px 0 0 #5eead4,
+          0 8px 24px rgba(0,0,0,.18),0 0 12px rgba(94,234,212,.09)}
+  50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 2px 0 0 #b4f5e9,
+          0 10px 30px rgba(0,0,0,.20),0 0 26px rgba(94,234,212,.24)}}
+.side .side-toc-ch.on{animation:lgRailBreathe 4.6s ease-in-out infinite}
+/* 章号方块 = 一块小玻璃透镜，世界色从底下透出来 */
+.toc-ch-no{
+  background:
+    radial-gradient(70% 60% at 30% 22%,rgba(255,255,255,.86),transparent 74%),
+    linear-gradient(150deg,rgba(255,255,255,.30),rgba(255,255,255,.05));
+  backdrop-filter:blur(8px) saturate(1.5);-webkit-backdrop-filter:blur(8px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -2px 3px rgba(0,0,0,.14),
+             0 3px 9px rgba(0,0,0,.18),
+             0 0 12px color-mix(in srgb,var(--toc-ground,#3a7d5a) 42%,transparent);
+  color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.42);border-radius:8px}
+.side .side-toc-ch.on .toc-ch-no{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),
+             0 3px 12px rgba(94,234,212,.34),0 0 0 1px rgba(255,255,255,.16)}
+.toc-ch-dot{background:rgba(255,255,255,.26);border:1px solid rgba(255,255,255,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.side .side-toc-ch.done .toc-ch-dot{background:#e2b254;
+  box-shadow:0 0 10px rgba(226,178,84,.8),inset 0 1px 0 rgba(255,255,255,.6);
+  border-color:rgba(255,236,190,.7)}
+.side-toc-stat,.side-toc-cnt{
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30);backdrop-filter:blur(8px)}
+.side a[style*="background"]{
+  background:
+    radial-gradient(160px 90px at var(--lg-x,40%) var(--lg-y,50%),rgba(255,255,255,.20),transparent 72%),
+    rgba(255,255,255,.075) !important;
+  backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.24) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 6px 18px rgba(0,0,0,.14);
+  border-radius:12px;transition:transform .4s var(--lg-spring),box-shadow .4s var(--lg-ease)}
+.side a[style*="background"]:hover{transform:translateY(-1px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 24px rgba(0,0,0,.20),var(--lg-iris) !important}
+
+/* ============ 学习档案 / 荧光胶囊 / 能量 ============ */
+.lr-entry-btn,#fluo-counter,.eb-bar,.eb-shell{
+  background:linear-gradient(140deg,var(--lg-fill),var(--lg-fill-2)) !important;
+  backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat));
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat));
+  border:1px solid var(--lg-edge) !important;
+  box-shadow:var(--lg-spec),var(--lg-drop) !important;
+  border-radius:14px}
+.lr-card,.lr-panel,.lr-modal{
+  backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6)}
+
+/* ============ 正文知识卡片：轻玻璃，保证长文对比度 ============ */
+.col .def,.col .ex,.col .case,.col .note,.col .cn-point,.col .diy{
+  background:linear-gradient(150deg,rgba(255,255,255,.72),rgba(255,255,255,.50));
+  backdrop-filter:blur(12px) saturate(1.25);-webkit-backdrop-filter:blur(12px) saturate(1.25);
+  border:1px solid rgba(255,255,255,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -2px 0 rgba(20,50,60,.045),
+             0 1px 2px rgba(20,40,52,.035),0 10px 30px rgba(20,40,52,.07);
+  border-radius:14px;
+  transition:transform .42s var(--lg-spring),box-shadow .42s var(--lg-ease),background .5s var(--lg-ease)}
+.col .def:hover,.col .ex:hover,.col .case:hover,.col .note:hover,.col .cn-point:hover,.col .diy:hover{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),inset 0 -2px 0 rgba(20,50,60,.05),
+             0 4px 10px rgba(20,40,52,.06),0 18px 44px rgba(20,40,52,.11);
+  transform:translateY(-2px)}
+:root.dark .col .def,:root.dark .col .ex,:root.dark .col .case,:root.dark .col .note,
+:root.dark .col .cn-point,:root.dark .col .diy{
+  background:linear-gradient(150deg,rgba(30,40,48,.72),rgba(18,26,34,.62));
+  border-color:rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -2px 0 rgba(0,0,0,.20),
+             0 12px 34px rgba(0,0,0,.26)}
+/* 保留左侧 3px 语义色与 uiBeam 导轨（伪元素已占用，玻璃只用 background/box-shadow） */
+.col .def{border-left:3px solid var(--accent)}
+.col .ex{border-left:3px solid var(--ui-cyan)}
+.col .case{border-left:3px solid var(--ui-violet)}
+.col .cn-point,.col .diy{border-left:3px solid var(--ui-gold)}
+.col .btn,.col button{
+  transition:transform .38s var(--lg-spring),box-shadow .38s var(--lg-ease),background .4s var(--lg-ease)}
+.col .btn:hover,.col button:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),
+             0 8px 22px rgba(20,60,70,.18),var(--lg-iris)}
+
+/* ============ 封面 / 顶栏：厚玻璃与镜面高光 ============ */
+.ch-cover{
+  /* 封面也是一块厚玻璃：蓝色调只作折射底色，环境光与粒子从背后透出来 */
+  background-image:
+    radial-gradient(110% 85% at 12% 0%,rgba(255,255,255,.26),transparent 62%),
+    linear-gradient(135deg,rgba(29,78,137,.72),rgba(47,111,176,.56) 48%,rgba(91,155,213,.44)) !important;
+  background-color:rgba(12,30,46,.28) !important;
+  color:#f0fdfa;
+  backdrop-filter:blur(22px) saturate(1.45);-webkit-backdrop-filter:blur(22px) saturate(1.45);
+  border:1px solid rgba(255,255,255,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.46),inset 0 -3px 0 rgba(8,24,32,.14),
+             0 18px 46px rgba(8,24,32,.22),0 0 22px rgba(94,234,212,.10);
+  border-radius:20px}
+:root.dark .ch-cover{
+  background-image:
+    radial-gradient(110% 85% at 12% 0%,rgba(255,255,255,.14),transparent 62%),
+    linear-gradient(135deg,rgba(19,38,58,.66),rgba(14,26,46,.58) 55%,rgba(14,32,36,.50)) !important;
+  background-color:rgba(6,14,22,.30) !important;
+  border-color:rgba(255,255,255,.18)}
+.topbar{
+  background:linear-gradient(140deg,rgba(18,38,50,.78),rgba(8,22,32,.82));
+  backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 24px rgba(8,24,32,.20)}
+
+/* ============ 日/夜液态玻璃开关 ============
+   轨道 8% 白填充 + blur(8px) + 15% 白边；玻璃透镜滑块偏心白径向渐变、自身模糊与折射；
+   滑块 left 3→39px 用 spring 曲线，点击重播液滴拉伸（1.25×.75 → .85×1.15 → 圆）。 */
+.theme-toggle{position:fixed;right:18px;top:14px;z-index:9990;display:inline-flex;
+  align-items:center;gap:10px;padding:5px 14px 5px 6px;border-radius:999px;cursor:pointer;
+  font-family:-apple-system,"Microsoft YaHei",sans-serif;font-size:12px;letter-spacing:.04em;
+  color:#263a45;border:1px solid rgba(255,255,255,.58);
+  background:linear-gradient(140deg,rgba(255,255,255,.34),rgba(255,255,255,.12));
+  backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(20,50,60,.07),
+             0 8px 26px rgba(20,44,58,.18),var(--lg-iris);
+  transition:right .28s ease,color .5s var(--lg-ease),border-color .5s var(--lg-ease),
+             background .6s var(--lg-ease),box-shadow .6s var(--lg-ease)}
+.tt-track{position:relative;flex:0 0 72px;width:72px;height:34px;border-radius:999px;overflow:hidden;
+  background:linear-gradient(140deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+  backdrop-filter:blur(8px) saturate(1.5);-webkit-backdrop-filter:blur(8px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(10,30,40,.14);
+  transition:background .4s var(--lg-ease),border-color .4s var(--lg-ease),box-shadow .4s var(--lg-ease)}
+.tt-track::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.55) 46%,
+    rgba(214,238,232,.32) 54%,transparent 74%);
+  transform:translateX(-130%)}
+.theme-toggle:hover .tt-track::before{animation:ttTrackSheen 1.1s cubic-bezier(.22,.8,.2,1) 1}
+@keyframes ttTrackSheen{to{transform:translateX(130%)}}
+.tt-ico{position:absolute;top:50%;transform:translateY(-50%);width:14px;height:14px;
+  display:flex;align-items:center;justify-content:center;z-index:1;
+  color:#47606b;transition:color .45s var(--lg-ease),opacity .45s var(--lg-ease)}
+.tt-ico svg{width:14px;height:14px;display:block}
+.tt-sun{left:9px}.tt-moon{right:9px;opacity:.38}
+.tt-knob{position:absolute;left:3px;top:2px;width:28px;height:28px;border-radius:50%;z-index:2;
+  background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.98),rgba(255,255,255,.42) 38%,
+    rgba(255,255,255,.10) 72%,rgba(255,255,255,.04));
+  backdrop-filter:blur(8px) saturate(1.5) brightness(1.08);
+  -webkit-backdrop-filter:blur(8px) saturate(1.5) brightness(1.08);
+  border:1px solid rgba(255,255,255,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -2px 3px rgba(10,30,40,.16),
+             0 3px 9px rgba(8,28,38,.26),0 0 0 1px rgba(255,255,255,.14);
+  transition:left .52s cubic-bezier(.34,1.56,.64,1),transform .52s var(--lg-spring),
+             background .5s var(--lg-ease),box-shadow .5s var(--lg-ease)}
+.theme-toggle[data-mode="dark"]{color:#e2edf1;border-color:rgba(255,255,255,.20);
+  background:linear-gradient(140deg,rgba(38,44,52,.52),rgba(12,18,24,.34));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.20),
+             0 10px 30px rgba(0,0,0,.34),0 0 24px rgba(226,190,120,.10)}
+.theme-toggle[data-mode="dark"] .tt-track{
+  background:linear-gradient(140deg,rgba(120,110,78,.30),rgba(60,58,48,.16));
+  border-color:rgba(236,206,146,.40);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 6px rgba(0,0,0,.30),
+             0 0 14px rgba(226,190,120,.12)}
+.theme-toggle[data-mode="dark"] .tt-knob{left:39px;
+  background:radial-gradient(circle at 30% 24%,rgba(255,246,220,.96),rgba(240,214,160,.40) 40%,
+    rgba(255,255,255,.08) 74%,rgba(255,255,255,.03));
+  border-color:rgba(255,238,198,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -2px 3px rgba(60,40,10,.24),
+             0 3px 12px rgba(0,0,0,.38),0 0 12px rgba(236,206,146,.28)}
+.theme-toggle[data-mode="dark"] .tt-sun{opacity:.36;color:#c8d6da}
+.theme-toggle[data-mode="dark"] .tt-moon{opacity:1;color:#f4dfae}
+.theme-toggle:active .tt-knob{transform:scale(1.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),0 6px 18px rgba(8,28,38,.34),
+             0 0 0 2px rgba(255,255,255,.28)}
+.theme-toggle.tt-squish .tt-knob{animation:ttKnobSquish .5s cubic-bezier(.34,1.42,.64,1) 1}
+@keyframes ttKnobSquish{
+  0%{transform:scale(1,1);border-radius:50%}
+  30%{transform:scale(1.25,.75);border-radius:44%}
+  60%{transform:scale(.85,1.15);border-radius:46%}
+  80%{transform:scale(1.05,.95);border-radius:50%}
+  100%{transform:scale(1,1);border-radius:50%}}
+.tt-label{position:relative;z-index:1}
+/* 过渡光幕（仅 View Transitions 不可用时的降级，半透明，不遮挡内容） */
+.tt-veil{position:fixed;inset:0;z-index:100000;pointer-events:none;will-change:clip-path,opacity;
+  background:radial-gradient(120% 100% at 20% 0%,rgba(244,250,248,.42),rgba(226,238,236,.18) 60%,transparent),
+             linear-gradient(120deg,rgba(255,255,255,.16),rgba(236,214,165,.08),transparent)}
+.tt-veil.dark{background:radial-gradient(120% 100% at 20% 0%,rgba(30,38,44,.48),rgba(12,18,24,.26) 60%,transparent),
+             linear-gradient(120deg,rgba(236,206,146,.12),rgba(20,28,36,.14),transparent)}
+
+/* ============ 平滑主题过渡：View Transitions 圆形扩散 + 全站颜色过渡 ============ */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2}
+html.lg-theme-anim,html.lg-theme-anim body,html.lg-theme-anim *{
+  transition-property:background-color,background-image,color,border-color,box-shadow,
+                       backdrop-filter,opacity,filter,left;
+  transition-duration:.62s;
+  transition-timing-function:cubic-bezier(.4,0,.2,1)}
+/* 开关的阻尼回弹不能被全站过渡覆盖 */
+html.lg-theme-anim .theme-toggle .tt-knob{
+  transition:left .52s cubic-bezier(.34,1.56,.64,1),transform .52s var(--lg-spring),
+             background .5s var(--lg-ease),box-shadow .5s var(--lg-ease)}
+@media (prefers-reduced-motion: reduce){
+  .side .side-toc-ch.on,.theme-toggle:hover .tt-track::before,.theme-toggle.tt-squish .tt-knob{animation:none}
+  html.lg-theme-anim *{transition-duration:.01s}
+}
+@media (prefers-reduced-transparency: reduce){
+  .side,.side-toc-grp,.side .side-toc-ch,.lr-entry-btn,#fluo-counter,.topbar,
+  .theme-toggle,.tt-track,.tt-knob,.col .def,.col .ex,.col .case,.col .note,.col .cn-point,.col .diy{
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .col .def,.col .ex,.col .case,.col .note,.col .cn-point,.col .diy{background-color:#f6f9f8}
+  :root.dark .col .def,:root.dark .col .ex,:root.dark .col .case,:root.dark .col .note,
+  :root.dark .col .cn-point,:root.dark .col .diy{background-color:#1b2229}
+}
+
+/* ============ 夜间：回归发行版深墨蓝层次（后覆盖层） ============
+   发行版 :root.dark 体系：body #0e1216 / 卡片 #161b21 / 线 #2a323b /
+   强调 #5b9bd5 · #7fb4ff / 案例紫 #a78bfa / 证明绿 #34d399。
+   玻璃只作「透镜」，不得把这套干净的深色基底提灰或染成世界色墨绿。 */
+:root.dark .side{
+  background:linear-gradient(165deg,rgba(22,27,33,.90),rgba(14,18,22,.94)) !important;
+  border-right:1px solid rgba(120,160,200,.16) !important;
+  box-shadow:inset 1px 0 0 rgba(160,200,240,.08),inset -1px 0 0 rgba(0,0,0,.30),
+             12px 0 44px rgba(0,0,0,.42)}
+:root.dark .side::before{background:linear-gradient(90deg,transparent,rgba(123,182,233,.36),transparent);opacity:.34}
+:root.dark .side-toc{border-top-color:rgba(120,160,200,.13);border-bottom-color:rgba(120,160,200,.09)}
+:root.dark .side-toc-grp{
+  background:radial-gradient(160px 120px at var(--lg-x,30%) var(--lg-y,0%),rgba(126,166,208,.08),transparent 70%),
+             linear-gradient(140deg,rgba(126,166,208,.045),rgba(90,126,168,.012));
+  border-color:rgba(150,190,225,.13);
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.11),0 6px 18px rgba(0,0,0,.26)}
+:root.dark .side .side-toc-ch{
+  background:radial-gradient(150px 90px at var(--lg-x,35%) var(--lg-y,40%),rgba(126,166,208,.10),transparent 72%),
+             linear-gradient(135deg,rgba(126,166,208,.055),rgba(90,126,168,.015));
+  border-color:rgba(150,190,225,.15);
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.18),inset 0 -2px 0 rgba(0,0,0,.26),
+             0 6px 18px rgba(0,0,0,.30)}
+:root.dark .side .side-toc-ch::after{opacity:.10}
+:root.dark .side .side-toc-ch:hover{border-color:rgba(150,190,225,.32);
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.30),0 10px 26px rgba(0,0,0,.40)}
+:root.dark .side .side-toc-ch.on{
+  border-color:rgba(91,155,213,.42);color:#e9f3fb;
+  background:radial-gradient(160px 100px at var(--lg-x,35%) var(--lg-y,40%),rgba(123,182,233,.16),transparent 72%),
+             linear-gradient(135deg,rgba(91,155,213,.11),rgba(14,26,46,.06));
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.26),inset 2px 0 0 rgba(91,155,213,.82),
+             0 8px 24px rgba(0,0,0,.34),0 0 20px rgba(91,155,213,.12)}
+@keyframes lgRailBreatheDark{
+  0%,100%{box-shadow:inset 0 1px 0 rgba(190,220,250,.26),inset 2px 0 0 rgba(91,155,213,.80),
+          0 8px 24px rgba(0,0,0,.34),0 0 10px rgba(91,155,213,.08)}
+  50%{box-shadow:inset 0 1px 0 rgba(190,220,250,.36),inset 2px 0 0 rgba(155,205,245,.95),
+          0 10px 30px rgba(0,0,0,.40),0 0 24px rgba(91,155,213,.22)}}
+:root.dark .side .side-toc-ch.on{animation:lgRailBreatheDark 4.6s ease-in-out infinite}
+:root.dark .side .side-toc-sec.on{
+  background:radial-gradient(150px 90px at var(--lg-x,40%) var(--lg-y,50%),rgba(123,182,233,.13),transparent 74%),
+             linear-gradient(90deg,rgba(91,155,213,.15),rgba(91,155,213,.02));
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.16),inset 0 -1px 0 rgba(91,155,213,.10)}
+:root.dark .side .side-toc-sec:hover{
+  background:radial-gradient(140px 80px at var(--lg-x,40%) var(--lg-y,50%),rgba(126,166,208,.10),transparent 72%),
+             linear-gradient(90deg,rgba(126,166,208,.055),transparent)}
+:root.dark .toc-ch-no{
+  background:radial-gradient(70% 60% at 30% 22%,rgba(190,220,250,.42),transparent 74%),
+             linear-gradient(150deg,rgba(126,166,208,.16),rgba(90,126,168,.04));
+  border-color:rgba(150,190,225,.30);
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.40),inset 0 -2px 3px rgba(0,0,0,.34),
+             0 3px 9px rgba(0,0,0,.34),
+             0 0 12px color-mix(in srgb,var(--toc-ground,#3a7d5a) 24%,transparent)}
+:root.dark .toc-ch-dot{background:rgba(150,190,225,.20);border-color:rgba(150,190,225,.34)}
+:root.dark .side-toc-stat,:root.dark .side-toc-cnt{
+  background:rgba(126,166,208,.07);border-color:rgba(150,190,225,.18);
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.14)}
+:root.dark .side a[style*="background"]{
+  background:radial-gradient(160px 90px at var(--lg-x,40%) var(--lg-y,50%),rgba(126,166,208,.10),transparent 72%),
+             rgba(126,166,208,.045) !important;
+  border-color:rgba(150,190,225,.16) !important;
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.16),0 6px 18px rgba(0,0,0,.28)}
+:root.dark .col .def,:root.dark .col .ex,:root.dark .col .case,:root.dark .col .note,
+:root.dark .col .cn-point,:root.dark .col .diy{
+  background:linear-gradient(150deg,rgba(22,27,33,.82),rgba(16,21,26,.70));
+  border-color:rgba(120,160,200,.14);
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.10),inset 0 -2px 0 rgba(0,0,0,.28),
+             0 12px 34px rgba(0,0,0,.34)}
+:root.dark .topbar{
+  background:linear-gradient(140deg,rgba(22,27,33,.90),rgba(14,18,22,.92));
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.10),0 8px 24px rgba(0,0,0,.36)}
+:root.dark .lr-entry-btn,:root.dark #fluo-counter,:root.dark .eb-bar,:root.dark .eb-shell{
+  background:linear-gradient(140deg,rgba(126,166,208,.06),rgba(90,126,168,.02)) !important}
+:root.dark .theme-toggle[data-mode="dark"]{color:#e8edf2;border-color:rgba(150,190,225,.20);
+  background:linear-gradient(140deg,rgba(22,27,33,.68),rgba(14,18,22,.50));
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.14),inset 0 -2px 0 rgba(0,0,0,.32),
+             0 10px 30px rgba(0,0,0,.44),0 0 24px rgba(226,190,120,.07)}
+:root.dark .theme-toggle[data-mode="dark"] .tt-track{
+  background:linear-gradient(140deg,rgba(104,96,70,.22),rgba(46,44,36,.12));
+  border-color:rgba(236,206,146,.28);
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.14),inset 0 -2px 6px rgba(0,0,0,.38),
+             0 0 14px rgba(226,190,120,.09)}
+
+/* ================================================================
+   精密材质层 · v2
+   侧栏：工程网格 / 刻度线 / 镜面厚度 / 真实作答数据微线 / 扫描高光
+   正文：可折射的环境光场 + 极淡纸面网格，玻璃不再浮在平涂灰底上
+   本段后加载，仅改材质与光影；不动版式、字号、内容层级与语义色。
+   ================================================================ */
+:root{
+  --lg-grid:rgba(186,226,238,.028);
+  --lg-hair:rgba(190,230,242,.16);
+  --lg-scan:rgba(210,250,242,.60);
+}
+:root.dark{
+  --lg-grid:rgba(140,185,225,.020);
+  --lg-hair:rgba(150,190,225,.13);
+  --lg-scan:rgba(165,212,246,.46);
+}
+
+/* ---------- 侧栏底板：固定网格 + 光锥 + 右缘细光轨 ---------- */
+.side{
+  background:
+    radial-gradient(115% 38% at -12% -6%,rgba(94,234,212,.15),transparent 68%),
+    radial-gradient(95% 42% at 118% 106%,rgba(91,155,213,.11),transparent 72%),
+    repeating-linear-gradient(0deg,var(--lg-grid) 0 1px,transparent 1px 34px),
+    repeating-linear-gradient(90deg,var(--lg-grid) 0 1px,transparent 1px 34px),
+    linear-gradient(165deg,rgba(18,38,50,.90),rgba(8,22,32,.94)) !important;
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.12),inset -1px 0 0 rgba(255,255,255,.03),
+             14px 0 48px rgba(8,22,32,.26)}
+.side::after{content:"";position:absolute;top:0;right:0;width:1px;height:100%;
+  pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,rgba(160,245,232,.72),rgba(160,245,232,.16) 26%,transparent 70%)}
+:root.dark .side{
+  background:
+    radial-gradient(115% 38% at -12% -6%,rgba(91,155,213,.13),transparent 68%),
+    radial-gradient(95% 42% at 118% 106%,rgba(123,142,224,.07),transparent 72%),
+    repeating-linear-gradient(0deg,var(--lg-grid) 0 1px,transparent 1px 34px),
+    repeating-linear-gradient(90deg,var(--lg-grid) 0 1px,transparent 1px 34px),
+    linear-gradient(165deg,rgba(22,27,33,.94),rgba(14,18,22,.96)) !important}
+:root.dark .side::after{background:linear-gradient(180deg,rgba(123,182,233,.52),
+             rgba(123,182,233,.12) 26%,transparent 70%)}
+.side h1,.side .sub,.side-toc,#lr-slot,#eb-slot,.side>a{position:relative;z-index:2}
+
+/* ---------- 标题：刻度标记 + 细分隔线，数值牌取代胶囊 ---------- */
+.side-toc-h{gap:8px;letter-spacing:.16em;color:#9db6c0}
+.side-toc-h::before{content:"";flex:0 0 3px;width:3px;height:10px;border-radius:2px;
+  background:linear-gradient(180deg,#5eead4,rgba(94,234,212,.12));
+  box-shadow:0 0 9px rgba(94,234,212,.45)}
+.side-toc-h::after{content:"";flex:1;height:1px;min-width:8px;
+  background:linear-gradient(90deg,rgba(190,230,242,.20),transparent)}
+.side-toc-stat,.side-toc-cnt{
+  border-radius:6px;letter-spacing:.02em;font-variant-numeric:tabular-nums;
+  background:rgba(94,234,212,.055);border:1px solid rgba(94,234,212,.20);
+  color:#a9e7dc;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(255,255,255,.02)}
+.side-toc-grp{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(0,0,0,.12),
+             0 0 0 1px rgba(255,255,255,.02),0 8px 22px rgba(0,0,0,.16)}
+.side .side-toc-sec .toc-idx{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  letter-spacing:.06em;font-size:9px;color:#78929d}
+
+/* ---------- 章条：更薄更透的玻璃 + 上下沿镜面/厚度带 ---------- */
+.side .side-toc-ch{
+  background:
+    radial-gradient(170px 96px at var(--lg-x,35%) var(--lg-y,40%),rgba(255,255,255,.20),transparent 72%),
+    linear-gradient(135deg,rgba(255,255,255,.085),rgba(255,255,255,.018));
+  border:1px solid rgba(255,255,255,.17);border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.58),inset 0 -3px 0 rgba(6,20,28,.14),
+             inset 0 -5px 9px rgba(6,20,28,.10),
+             0 7px 20px rgba(0,0,0,.16),0 0 0 1px rgba(255,255,255,.025)}
+.side .side-toc-ch::after{opacity:.21}
+.side .side-toc-ch:hover::after{opacity:.44}
+.side .side-toc-ch:hover{transform:translateX(3px) scale(1.012);
+  border-color:rgba(255,255,255,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -3px 0 rgba(6,20,28,.12),
+             0 11px 28px rgba(0,0,0,.22),var(--lg-iris)}
+/* 左侧世界色细刻度（覆盖 .side a::before 的滑入条） */
+.side .side-toc-ch::before{content:"";position:absolute;left:0;top:50%;width:2px;height:36%;
+  border-radius:2px;transform:translateY(-50%);opacity:.48;
+  background:linear-gradient(180deg,var(--toc-sky,#7dd3fc),var(--toc-ground,#3a7d5a));
+  transition:height .42s var(--lg-spring),opacity .42s var(--lg-ease),box-shadow .42s var(--lg-ease)}
+.side .side-toc-ch:hover::before{height:62%;opacity:.85}
+.side .side-toc-ch.on::before{height:64%;opacity:1;
+  background:linear-gradient(180deg,#9df5e5,#3fb9ad);
+  box-shadow:0 0 10px rgba(94,234,212,.70)}
+/* 当前章：厚度带与微光更明确，去掉"整条发光"的塑料感 */
+.side .side-toc-ch.on{border-color:rgba(160,245,232,.42);color:#f4fdfc;
+  background:
+    radial-gradient(180px 110px at var(--lg-x,35%) var(--lg-y,40%),rgba(200,255,246,.24),transparent 72%),
+    linear-gradient(135deg,rgba(255,255,255,.115),rgba(94,234,212,.035));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.68),inset 0 -3px 0 rgba(6,28,32,.16),
+             inset 2px 0 0 rgba(94,234,212,.40),
+             0 9px 26px rgba(0,0,0,.20),0 0 22px rgba(94,234,212,.11)}
+/* 章号 = 一块带内高光与厚度的小玻璃透镜，等宽数字 */
+.toc-ch-no{flex:0 0 23px;width:23px;height:23px;border-radius:8px;
+  font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.62);
+  background:radial-gradient(75% 62% at 28% 18%,rgba(255,255,255,.38),transparent 76%),
+    linear-gradient(150deg,rgba(255,255,255,.10),rgba(0,0,0,.16)),
+    color-mix(in srgb,var(--toc-ground,#3a7d5a) 68%,#0b1c24);
+  border:1px solid rgba(255,255,255,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.70),inset 0 -3px 6px rgba(0,0,0,.24),
+             0 2px 7px rgba(0,0,0,.20),
+             0 0 10px color-mix(in srgb,var(--toc-ground,#3a7d5a) 38%,transparent)}
+.toc-ch-dot{flex:0 0 5px;width:5px;height:5px;background:rgba(255,255,255,.22);
+  border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.42)}
+
+/* 真实作答数据微线：宽度由 toc_nav.js 写 mastery(ch)，不是装饰进度条 */
+.toc-ch-bar{position:absolute;left:11px;right:11px;bottom:1px;height:1px;z-index:3;
+  pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,.13),rgba(255,255,255,.045))}
+.toc-ch-bar>i{display:block;height:100%;width:0;
+  background:linear-gradient(90deg,var(--toc-sky,#7dd3fc),var(--toc-ground,#3a7d5a));
+  box-shadow:0 0 7px color-mix(in srgb,var(--toc-ground,#3a7d5a) 55%,transparent);
+  transition:width .8s var(--lg-ease)}
+.side .side-toc-ch.on .toc-ch-bar>i{background:linear-gradient(90deg,#8ef0e0,#3fb9ad)}
+.side .side-toc-ch.done .toc-ch-bar>i{background:linear-gradient(90deg,#f0d08a,#c8952e)}
+/* hover 一道细冷光扫过，不是粒子、不是发光条 */
+.toc-ch-scan{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+  transform:translateX(-120%);
+  background:linear-gradient(100deg,transparent 34%,var(--lg-scan) 49%,transparent 64%)}
+.side .side-toc-ch:hover .toc-ch-scan{opacity:.34;
+  transform:translateX(120%);
+  transition:transform .9s cubic-bezier(.22,.7,.2,1),opacity .28s ease}
+
+/* 夜间：同一套结构，冷墨蓝低透射 */
+:root.dark .side-toc-h{color:#87a0b0}
+:root.dark .side-toc-h::before{background:linear-gradient(180deg,#7bb8e9,rgba(91,155,213,.10));
+  box-shadow:0 0 9px rgba(91,155,213,.38)}
+:root.dark .side-toc-h::after{background:linear-gradient(90deg,var(--lg-hair),transparent)}
+:root.dark .side-toc-stat,:root.dark .side-toc-cnt{
+  background:rgba(126,166,208,.07);border-color:rgba(150,190,225,.20);color:#a8cbe8}
+:root.dark .side .side-toc-ch{
+  background:radial-gradient(170px 96px at var(--lg-x,35%) var(--lg-y,40%),rgba(126,166,208,.10),transparent 72%),
+             linear-gradient(135deg,rgba(126,166,208,.048),rgba(90,126,168,.012));
+  border-color:rgba(150,190,225,.15);
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.20),inset 0 -3px 0 rgba(0,0,0,.30),
+             0 7px 20px rgba(0,0,0,.32)}
+:root.dark .side .side-toc-ch::before{opacity:.40}
+:root.dark .side .side-toc-ch.on::before{background:linear-gradient(180deg,#a5cdf5,#5b9bd5);
+  box-shadow:0 0 10px rgba(91,155,213,.65)}
+:root.dark .side .side-toc-ch.on{color:#e9f3fb;border-color:rgba(91,155,213,.40);
+  background:radial-gradient(180px 110px at var(--lg-x,35%) var(--lg-y,40%),rgba(123,182,233,.15),transparent 72%),
+             linear-gradient(135deg,rgba(91,155,213,.085),rgba(14,26,46,.05));
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.28),inset 0 -3px 0 rgba(0,0,0,.30),
+             inset 2px 0 0 rgba(91,155,213,.38),0 9px 26px rgba(0,0,0,.36),
+             0 0 22px rgba(91,155,213,.11)}
+:root.dark .toc-ch-no{
+  background:radial-gradient(75% 62% at 28% 18%,rgba(190,220,250,.30),transparent 76%),
+             linear-gradient(150deg,rgba(126,166,208,.10),rgba(0,0,0,.24)),
+             color-mix(in srgb,var(--toc-ground,#3a7d5a) 42%,#0b1218);
+  border-color:rgba(150,190,225,.28);
+  box-shadow:inset 0 1px 0 rgba(190,220,250,.42),inset 0 -3px 6px rgba(0,0,0,.34),
+             0 2px 7px rgba(0,0,0,.36)}
+:root.dark .toc-ch-bar{background:linear-gradient(90deg,rgba(150,190,225,.13),rgba(150,190,225,.04))}
+:root.dark .side .side-toc-ch.on .toc-ch-bar>i{background:linear-gradient(90deg,#7bb8e9,#5b9bd5)}
+@media (prefers-reduced-motion: reduce){
+  .side .side-toc-ch:hover .toc-ch-scan{display:none}
+  .toc-ch-bar>i{transition:none}
+}
+/* 同名关键帧后置覆盖：呼吸只动高光与微光，厚度带、数据微线保持不变 */
+@keyframes lgRailBreathe{
+  0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.68),inset 0 -3px 0 rgba(6,28,32,.16),
+          inset 2px 0 0 rgba(94,234,212,.40),0 9px 26px rgba(0,0,0,.20),
+          0 0 14px rgba(94,234,212,.08)}
+  50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.78),inset 0 -3px 0 rgba(6,28,32,.16),
+        inset 2px 0 0 rgba(160,245,232,.75),0 10px 30px rgba(0,0,0,.22),
+        0 0 26px rgba(94,234,212,.20)}}
+@keyframes lgRailBreatheDark{
+  0%,100%{box-shadow:inset 0 1px 0 rgba(190,220,250,.28),inset 0 -3px 0 rgba(0,0,0,.30),
+          inset 2px 0 0 rgba(91,155,213,.38),0 9px 26px rgba(0,0,0,.36),
+          0 0 12px rgba(91,155,213,.07)}
+  50%{box-shadow:inset 0 1px 0 rgba(190,220,250,.38),inset 0 -3px 0 rgba(0,0,0,.30),
+        inset 2px 0 0 rgba(155,205,245,.68),0 10px 30px rgba(0,0,0,.40),
+        0 0 26px rgba(91,155,213,.19)}}
+
+/* ---------- 正文：冷白蓝纸面 + 可折射光场（2026-12-20 起由绿转蓝） ---------- */
+body{background:
+  radial-gradient(120% 78% at 50% -12%,rgba(255,255,255,.88),transparent 72%),
+  linear-gradient(180deg,#f4f6f9,#e9edf3 52%,#e4eaf1) !important}
+:root.dark body{background:
+  radial-gradient(110% 70% at 30% -10%,rgba(30,44,58,.72),transparent 70%),
+  linear-gradient(180deg,#10161c,#0e1216 52%,#0c1014) !important}
+.page{position:relative}
+/* 正文=纸：不画坐标网格。质感由低频受光面、边缘晕影、纸纹与玻璃卡片厚度承担；
+   网格只属于侧栏那块"仪器面板"，两种材质分工才显高级。 */
+.page::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(96% 38% at 50% -6%,rgba(255,255,255,.42),transparent 76%),
+    radial-gradient(100% 40% at 50% 108%,rgba(91,155,213,.065),transparent 76%),
+    radial-gradient(120% 76% at 50% 44%,transparent 42%,rgba(20,44,76,.075) 100%);
+  opacity:.9}
+.page>.col{position:relative;z-index:1}
+:root.dark .page::before{
+  background:
+    radial-gradient(96% 34% at 52% -4%,rgba(91,155,213,.045),transparent 76%),
+    radial-gradient(120% 76% at 50% 44%,transparent 40%,rgba(0,0,0,.30) 100%);
+  opacity:.75}
+/* 纸面纤维噪点：SVG fractalNoise 一次性栅格化，极淡，只让纸面不再像纯数字渐变；
+   卡片 backdrop-filter 会把纹理抹平，形成「光滑玻璃压在有纹理的纸上」的材质对比 */
+.page::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  background-size:160px 160px;opacity:.045;mix-blend-mode:multiply}
+:root.dark .page::after{opacity:.035;mix-blend-mode:screen}
+@media (prefers-reduced-transparency: reduce){
+  .page::before,.page::after{background:none}
+}
+
+/* ================================================================
+   静态受光场：三处柔光 + 一层反相暗场，全部固定不动，
+   只提供"光从上方来"的空间层次，不再有呼吸/波纹起伏。
+   光层在 .col 下方，文字对比度不受影响。
+   纸面主调为冷蓝（用户 2026-12-20 明确要求）；本章世界色只在
+   themeChapterPage 里留极淡一层，封面与知识塔仍用世界色，不随之改蓝。
+   ================================================================ */
+:root{
+  --pg-g1:rgba(91,155,213,.28);
+  --pg-g2:rgba(123,142,224,.15);
+  --pg-g3:rgba(91,155,213,.11);
+  --pg-dark:rgba(22,48,60,.085);
+  --pg-breath-amp:1;
+}
+:root.dark{
+  --pg-g1:rgba(91,155,213,.12);
+  --pg-g2:rgba(123,142,224,.07);
+  --pg-g3:rgba(52,211,153,.045);
+  --pg-dark:rgba(0,0,0,.30);
+  --pg-breath-amp:.72;
+}
+.pg-breath{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.pg-breath i{position:absolute;display:block;border-radius:50%;transform:translateZ(0)}
+/* 静态受光层：只留空间层次，不含任何循环动画。
+   长文阅读时任何持续的低频明暗漂移都会造成周边视觉疲劳，
+   所以 2026-12-20 起呼吸光场全部固定为相位中值。 */
+.pg-b0{width:100vw;height:82vh;left:0;top:2vh;
+  background:radial-gradient(ellipse closest-side,var(--pg-dark),transparent 76%);
+  opacity:calc(.55 * var(--pg-breath-amp));transform:translate3d(1.5vw,-1.5vh,0) scale(1.03)}
+.pg-b1{width:82vw;height:68vh;left:-22vw;top:-26vh;
+  background:radial-gradient(closest-side,var(--pg-g1),transparent 72%);
+  opacity:calc(.63 * var(--pg-breath-amp));transform:translate3d(3vw,2.5vh,0) scale(1.09)}
+.pg-b2{width:76vw;height:62vh;right:-24vw;top:-12vh;
+  background:radial-gradient(closest-side,var(--pg-g2),transparent 74%);
+  opacity:calc(.62 * var(--pg-breath-amp));transform:translate3d(-2.5vw,3.5vh,0) scale(1.07)}
+.pg-b3{width:100vw;height:56vh;left:0;bottom:-28vh;
+  background:radial-gradient(closest-side,var(--pg-g3),transparent 72%);
+  opacity:calc(.62 * var(--pg-breath-amp));transform:translate3d(2vw,-3vh,0) scale(1.08)}
+.page::before{opacity:.80}
+.page::after{opacity:.044}
+:root.dark .page::after{opacity:.032}
+body::before{opacity:.24;transition:opacity .8s var(--lg-ease)}
+:root.dark body::before{opacity:.07}
+/* 侧栏当前章的循环光轨一并静态化，页面平时零循环动画 */
+.side .side-toc-ch.on,:root.dark .side .side-toc-ch.on{animation:none}
+@media (prefers-reduced-transparency: reduce){
+  .pg-breath{display:none}
+}
+
+/* ================================================================
+   日夜开关归位：目录栏下方的固定设置栏（2026-12-20）
+   浅色液态玻璃需要深色玻璃底才能显出折射与镜面高光；
+   浮在浅色纸面上时整块发灰，且与练习抽屉、右下 FAB 互相挤位。
+   ================================================================ */
+/* 实底设置栏：半透明渐变会把被盖住的章条透成鬼影，实底才像侧栏的固有底座 */
+.side{padding-bottom:96px}
+.tt-dock{position:fixed;left:0;bottom:0;width:236px;z-index:8;margin:0;
+  padding:12px 16px 16px;display:flex;justify-content:center;
+  background:linear-gradient(180deg,rgba(11,28,39,.97),rgba(7,20,29,.99));
+  border-top:1px solid rgba(160,245,232,.16);
+  box-shadow:0 -10px 22px rgba(4,14,22,.30)}
+:root.dark .tt-dock{
+  background:linear-gradient(180deg,#111a22,#0c141c);
+  border-top-color:rgba(123,182,233,.16);
+  box-shadow:0 -10px 22px rgba(0,0,0,.34)}
+/* 深色玻璃底上要浅字：沿用旧的白纸配色会把"夜间"两字压成暗灰 */
+.tt-dock .theme-toggle{color:#dceef0;border-color:rgba(255,255,255,.44);
+  background:linear-gradient(140deg,rgba(255,255,255,.30),rgba(255,255,255,.13))}
+.tt-dock .tt-ico{color:#b4d2da}
+.tt-dock .theme-toggle[data-mode="dark"]{color:#e6f0f4}
+.tt-dock .theme-toggle[data-mode="dark"] .tt-ico{color:#d6cba8}
+.tt-dock .theme-toggle,.tt-dock-float .theme-toggle{position:relative;right:auto;left:auto;top:auto}
+/* style.css 里为练习抽屉写的 right/left 补丁， specificity 更高，须显式抵消 */
+body.sq-open .tt-dock .theme-toggle{right:auto;left:auto;top:auto}
+.tt-dock .theme-toggle{flex:0 0 auto}
+.tt-dock-float{position:fixed;top:8px;right:14px;bottom:auto;left:auto;width:auto;
+  margin:0;padding:0;background:none;border:0;box-shadow:none;z-index:9990;pointer-events:none}
+.tt-dock-float .theme-toggle{pointer-events:auto}
+@media (prefers-reduced-transparency: reduce){
+  .tt-dock{background:linear-gradient(180deg,rgba(8,22,32,.55),rgba(8,22,32,.94))}
+}

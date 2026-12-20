@@ -15,15 +15,39 @@
 <script src="katex/auto-render.min.js"></script>
 <script src="mist-enter.js"></script>
 <link rel="stylesheet" href="fluo.css">
+<link rel="stylesheet" href="learning_record.css">
+<link rel="stylesheet" href="liquid_glass.css">
 </head>
 <body><div class="topbar"><b>线性代数 · 数字教材</b><span>第5章 相似矩阵与二次型</span><span class="topbar-slot" id="eb-slot-m"></span></div>
 <div class="layout">
 <aside class="side">
 <h1><a href="index.html" style="color:#fff;text-decoration:none">线性代数</a></h1>
 <div class="sub">交互式数字教材</div>
+<nav class="side-toc" id="side-toc">
+<div class="side-toc-h">目录 <span class="side-toc-stat" id="toc-stat">已达标 0/5 章</span></div>
+<details class="side-toc-grp" id="toc-secs" open>
+<summary>本章小节 <span class="side-toc-cnt">8</span></summary>
+<a class="side-toc-sec" href="#s51"><i class="toc-idx">01</i>特征值与特征向量</a>
+<a class="side-toc-sec" href="#s52"><i class="toc-idx">02</i>相似矩阵与对角化</a>
+<a class="side-toc-sec" href="#s53"><i class="toc-idx">03</i>实对称矩阵的对角化</a>
+<a class="side-toc-sec" href="#s54"><i class="toc-idx">04</i>二次型及其标准形</a>
+<a class="side-toc-sec" href="#s55"><i class="toc-idx">05</i>正定二次型</a>
+<a class="side-toc-sec" href="#s56"><i class="toc-idx">06</i>综合应用与软件实现</a>
+<a class="side-toc-sec" href="#adv5"><i class="toc-idx">07</i>考研选讲</a>
+<a class="side-toc-sec side-toc-extra" href="#hw5"><i class="toc-idx">·</i>习题</a>
+</details>
+<div class="side-toc-h side-toc-h2">全书章节</div>
+<div class="side-toc-chs">
+<a class="side-toc-ch" href="ch1.html" data-ch="1"><i class="toc-ch-no">1</i><span class="toc-ch-name">行列式</span><i class="toc-ch-dot"></i></a>
+<a class="side-toc-ch" href="ch2.html" data-ch="2"><i class="toc-ch-no">2</i><span class="toc-ch-name">矩阵及其运算</span><i class="toc-ch-dot"></i></a>
+<a class="side-toc-ch" href="ch3.html" data-ch="3"><i class="toc-ch-no">3</i><span class="toc-ch-name">向量组</span><i class="toc-ch-dot"></i></a>
+<a class="side-toc-ch" href="ch4.html" data-ch="4"><i class="toc-ch-no">4</i><span class="toc-ch-name">线性方程组</span><i class="toc-ch-dot"></i></a>
+<a class="side-toc-ch on" href="ch5.html" data-ch="5"><i class="toc-ch-no">5</i><span class="toc-ch-name">相似矩阵与二次型</span><i class="toc-ch-dot"></i></a>
+</div>
+</nav>
+<div id="lr-slot"></div>
 <div id="eb-slot"></div>
-<div id="tower-slot"></div>
-<a href="index.html" style="background:#1b3547;color:#fff">← 教材目录</a>
+<a href="index.html" style="background:#1b3547;color:#fff">← 教材首页</a>
 </aside>
   <div class="page"><div class="col">
 <!-- ============ 第五章 相似矩阵与二次型（重写版） ============ -->
@@ -246,7 +270,7 @@
 
 <!-- ============ §5.2 ============ -->
 
-<div class="sec-quiz" data-sec="s51" data-ch="5" data-n="56"></div>
+<div class="sec-quiz" data-sec="s51" data-ch="5" data-n="24"></div>
 <h2 id="s52"><span class="num">§5.2</span>相似矩阵与对角化</h2>
 
 <h3>一、引例：斐波那契数列的通项</h3>
@@ -340,7 +364,7 @@
 
 <!-- ============ §5.3 ============ -->
 
-<div class="sec-quiz" data-sec="s52" data-ch="5" data-n="44"></div>
+<div class="sec-quiz" data-sec="s52" data-ch="5" data-n="14"></div>
 <h2 id="s53"><span class="num">§5.3</span>实对称矩阵的对角化</h2>
 
 <h3>一、引例：振动的主频率</h3>
@@ -431,7 +455,7 @@
 
 <!-- ============ §5.4 ============ -->
 
-<div class="sec-quiz" data-sec="s53" data-ch="5" data-n="13"></div>
+<div class="sec-quiz" data-sec="s53" data-ch="5" data-n="11"></div>
 <h2 id="s54"><span class="num">§5.4</span>二次型及其标准形</h2>
 
 <h3>一、引例：椭圆方程的"主轴"（配方法与正交变换的几何来源）</h3>
@@ -604,7 +628,7 @@
 
 <!-- ============ §5.5 ============ -->
 
-<div class="sec-quiz" data-sec="s54" data-ch="5" data-n="47"></div>
+<div class="sec-quiz" data-sec="s54" data-ch="5" data-n="14"></div>
 <h2 id="s55"><span class="num">§5.5</span>正定二次型</h2>
 <p class="cn-point">损失函数要是正定二次型才像个碗，梯度下降才稳；理解正定，才懂为什么 ReLU 网络、BatchNorm 都要设法让海森矩阵保持正定.</p><div class="ex"><div class="lab">引例　为什么 AI 训练要"正定"：损失函数的碗形曲面</div>
   <p class="stmt">机器学习里，损失函数 \(L(\theta)\) 在最优参数 \(\theta^*\) 附近可近似为二次型
@@ -702,7 +726,7 @@
 
 <!-- ============ §5.6 ============ -->
 
-<div class="sec-quiz" data-sec="s55" data-ch="5" data-n="26"></div>
+<div class="sec-quiz" data-sec="s55" data-ch="5" data-n="30"></div>
 <h2 id="s56"><span class="num">§5.6</span>综合应用与软件实现</h2>
 <p class="cn-point">马氏距离是带协方差的二次型，比欧氏距离更懂「正常 vs 异常」；智能工厂的设备异常体检，天天在用这个二次型.</p><div class="ex"><div class="lab">引例　智能工厂的"异常体检"：马氏距离就是个二次型</div>
   <p class="stmt"><b>高端制造</b>中，正常零件的尺寸、振动等特征构成一个椭球状分布.判断一个新零件是否异常，用的是"马氏距离"——它正是一个以"逆协方差矩阵"为系数的<b>二次型</b>.把全书串起来：特征值（椭球的主轴方向）+ 二次型（到中心的距离）+ 正定（协方差可逆，距离才有意义）.一个小小的二次型，就是智能制造里"在线质检"的数学核心.</p>
@@ -1133,6 +1157,12 @@ print("正定?", is_pos_def([[2,1,0],[1,2,1],[0,1,2]]))   # True
 <script src="msgboard.js"></script>
 <script>if(window.initMsgBoard){ window.initMsgBoard(); }</script>
 <script src="ux-enhancer.js"></script>
+<script src="toc_nav.js"></script>
+<!-- 章节地图 UI 已并入目录栏；保留隐藏挂载点，使 tower.js 导出 chapterWorld 供封面/整页配色同源，不再显示独立地图块 -->
+<div id="tower-slot" hidden></div>
 <script src="fluo.js"></script>
+<script>window.LR_BOOK='linalg';window.LR_CH=5;window.LR_SECS={"1": {"list": [["s11", "行列式的概念"], ["s12", "行列式的性质"], ["s13", "行列式的展开定理"], ["s14", "克拉默（Cramer）法则"], ["s15", "应用实例"], ["s16", "用软件计算行列式"], ["adv", "考研选讲"]]}, "2": {"list": [["s21", "矩阵的概念与特殊矩阵"], ["s22", "矩阵的线性运算与乘法"], ["s23", "逆矩阵"], ["s24", "分块矩阵"], ["s25", "矩阵的初等变换"], ["s26", "矩阵的秩"], ["s27", "综合应用与软件实现"], ["adv2", "考研选讲"]]}, "3": {"list": [["s31", "向量组的线性表示"], ["s32", "向量组的线性相关性"], ["s33", "向量组的秩与极大无关组"], ["s34", "向量空间与基"], ["s35", "综合应用与软件实现"], ["adv3", "考研选讲"]]}, "4": {"list": [["s41", "齐次线性方程组"], ["s42", "非齐次线性方程组"], ["s43", "解的结构综合与矩阵方程"], ["s44", "综合应用与软件实现"], ["adv4", "考研选讲"]]}, "5": {"list": [["s51", "特征值与特征向量"], ["s52", "相似矩阵与对角化"], ["s53", "实对称矩阵的对角化"], ["s54", "二次型及其标准形"], ["s55", "正定二次型"], ["s56", "综合应用与软件实现"], ["adv5", "考研选讲"]]}};</script>
+<script src="learning_record.js"></script>
+<script src="refraction.js" defer></script>
 </body>
 </html>
